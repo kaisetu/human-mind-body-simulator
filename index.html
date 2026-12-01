@@ -1,16 +1,27 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Human Mind-Body Simulator v0.3</title><link rel="stylesheet" href="style.css?v=3"></head><body><header>
-<h1>Human Mind-Body Simulator</h1><span class="tag">v0.3</span>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Human Mind-Body Simulator v0.4</title><link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="ext.css?v=4"></head><body><header>
+<h1>Human Mind-Body Simulator</h1><span class="tag">v0.4</span>
 <span id="clock">Day 1</span><span class="pill" id="emo"></span>
 <div class="ctl"><button id="sp0" onclick="uiSpeed(0)">⏸</button><button id="sp1" onclick="uiSpeed(1)">▶</button><button id="sp2" onclick="uiSpeed(2)">▶▶</button><button id="sp3" onclick="uiSpeed(3)">▶▶▶</button><button id="autoBtn" onclick="uiAuto()">自律モード OFF</button></div>
 <div class="ctl"><button id="df_easy" onclick="uiDiff('easy')">易</button><button id="df_normal" onclick="uiDiff('normal')">普通</button><button id="df_hard" onclick="uiDiff('hard')">難</button><button onclick="uiSave()">セーブ</button><button onclick="uiLoad()">ロード</button><button onclick="uiReset()">リセット</button></div>
 <small id="busy" style="width:100%"></small>
 </header>
-<main>
+<nav id="tabs" class="tabs"></nav>
+<main id="mainSim">
 <section id="colA"><div class="panel"><h2>身体</h2><div id="bodyBars"></div></div><div class="panel"><h2>ホルモン・生理</h2><div id="hormBars"></div></div><div class="panel"><h2>脳・精神</h2><div id="mindBars"></div></div><div class="panel"><h2>性格（自律行動に影響）</h2><div id="traits"></div></div></section>
 <section id="colC"><div class="panel"><h2>行動（手動）</h2><div id="actions"></div></div>
 <div class="panel"><h2>人間関係・会話</h2><div id="npcPanel"></div></div>
 <div class="panel"><h2>脳活動マップ</h2><canvas id="brain" width="600" height="260"></canvas><div style="height:8px"></div><canvas id="eeg" width="600" height="90"></canvas></div>
 <div class="panel"><h2>48時間の推移</h2><canvas id="chart" width="600" height="170"></canvas></div></section>
 <section id="colR"><div class="panel"><h2>思考・出来事ログ</h2><div id="log"></div></div><div class="panel"><h2>状態診断</h2><div id="diag"></div></div><div class="panel"><h2>目標</h2><div id="goals"></div></div><div class="panel"><h2>実績</h2><div id="achList"></div></div><div class="panel"><h2>日次サマリー</h2><div id="daysList"></div></div><div class="panel"><h2>記憶（感情の重み）</h2><div id="memList"></div></div><div class="panel"><h2>睡眠記録</h2><div id="sleepList"></div></div></section>
-</main><script src="engine.js?v=3"></script><script src="ui.js?v=3"></script></body></html>
+</main>
+<div id="tab_physio" class="tab" style="display:none"></div>
+<div id="tab_mind" class="tab" style="display:none"></div>
+<div id="tab_brain" class="tab" style="display:none"></div>
+<div id="tab_memory" class="tab" style="display:none"></div>
+<div id="tab_world" class="tab" style="display:none"></div>
+<div id="tab_social" class="tab" style="display:none"></div>
+<div id="tab_data" class="tab" style="display:none"><div id="dtCtl"></div><canvas id="dtChart" width="700" height="240"></canvas><div id="dtRep" style="margin-top:10px"></div></div>
+<script src="engine.js?v=3"></script><script src="ui.js?v=3"></script>
+<script src="ext-core.js?v=4"></script><script src="ext-actions.js?v=4"></script><script src="ext-physio.js?v=4"></script><script src="ext-neuro.js?v=4"></script><script src="ext-world.js?v=4"></script><script src="ext-memory.js?v=4"></script><script src="ext-conscious.js?v=4"></script><script src="ext-social.js?v=4"></script><script src="ext-data.js?v=4"></script><script src="ext-ui.js?v=4"></script>
+<script>extInstall()</script></body></html>
