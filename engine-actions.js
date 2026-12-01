@@ -1,6 +1,6 @@
 const ACT={
  work:{n:'仕事に集中',dur:60,ok:()=>!S.asleep&&S.focus>=15,
-  do(){const q=clamp((S.focus*0.6+S.motivation*0.3-S.fatigue*0.2)/100,0,1);const p=25*q;S.work+=p;S.fatigue=clamp(S.fatigue+6);S.stress=clamp(S.stress+5);S.hunger=clamp(S.hunger+3);S.hydration=clamp(S.hydration-3);S.motivation=clamp(S.motivation+q*2-1);S.mood=clamp(S.mood+(q-0.4)*4);S.arousal=clamp(S.arousal+5);
+  do(){const att=typeof attentionWorkFactor==='function'?attentionWorkFactor():1;const q=clamp((S.focus*0.6+S.motivation*0.3-S.fatigue*0.2)/100*att,0,1);const p=25*q;S.work+=p;S.fatigue=clamp(S.fatigue+6);S.stress=clamp(S.stress+5);S.hunger=clamp(S.hunger+3);S.hydration=clamp(S.hydration-3);S.motivation=clamp(S.motivation+q*2-1);S.mood=clamp(S.mood+(q-0.4)*4);S.arousal=clamp(S.arousal+5);
    lg('act','仕事に集中した。進捗 +'+p.toFixed(0)+'（質 '+Math.round(q*100)+'%）');
    if(S.work>=100){S.work-=100;S.goalsDone++;S.money+=5000;S.mood=clamp(S.mood+12);S.motivation=clamp(S.motivation+8);lg('sys','仕事の区切りを達成。報酬 +5,000、達成感で気分上昇。');remember('goal','仕事を一区切り達成',0.8);checkAch()}},
   sc(){const h=hour(),biz=!weekend()&&h>=9&&h<18;return[(biz?35:3)+S.motivation*0.3+(S.focus-50)*0.4-S.fatigue*0.25-S.stress*0.1+(S.traits.diligent-0.5)*24,biz?'勤務時間で、集中できる状態だから':'進めておきたいことがあるから']}},
