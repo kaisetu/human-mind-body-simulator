@@ -1,0 +1,4 @@
+# itch.io の送り先（ユーザー名/ゲームのURL名）。GitHub から itch.io へ、ゲームのファイルが自動でアップロードされる。
+# Secret「BUTLER_API_KEY」がまだないあいだは何もしない。itch.io のページを作るときは URL を下の名前にする（手順は store/itch-io.md）。
+# 別の URL にしたときは、下の行を書きかえる。
+kaisetu/human-mind-body-simulator
