@@ -35,6 +35,11 @@ const { chromium } = require('playwright');
       throw new Error('Tab did not become visible: ' + name);
     }
   }
+  await page.locator('#tabs button').filter({ hasText: '意識' }).click();
+  if (!(await page.locator('#tab_mind').innerText()).includes('注意・作業記憶')) throw new Error('Attention / working-memory panel missing');
+  await page.evaluate(() => attentionInterrupt('テスト割り込み', 'interrupt'));
+  await page.evaluate(() => render());
+  if (!(await page.locator('#tab_mind').innerText()).includes('テスト割り込み')) throw new Error('Interrupt was not recorded');
   await page.locator('#tabs button').first().click();
 
   // Drive time through the visible +8-hour UI action, not internal test hooks.
