@@ -1,0 +1,35 @@
+# promo/next-post.txt が main で変わったら、その文を SNS に投稿する（tools/announce.mjs）。
+# 投稿するのは、GitHub の Secret を登録したサービスだけ（どれもなければ何もしないで成功で終わる）。設定の手順は promo/README.md。
+name: SNS に投稿する
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - promo/next-post.txt
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: announce
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 投稿する
+        env:
+          BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+          MASTODON_URL: ${{ secrets.MASTODON_URL }}
+          MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
+          MISSKEY_URL: ${{ secrets.MISSKEY_URL }}
+          MISSKEY_TOKEN: ${{ secrets.MISSKEY_TOKEN }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: node tools/announce.mjs promo/next-post.txt

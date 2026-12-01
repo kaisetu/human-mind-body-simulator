@@ -19,8 +19,9 @@ jobs:
         with:
           node-version: "22"
       - name: Enforce 10 KB file limit
+        # Images in store/ (share card, itch.io cover and screenshots) are the only exception (AGENTS.md).
         run: |
-          find . -type f -not -path './.git/*' -not -path './node_modules/*' -print0 | while IFS= read -r -d '' f; do
+          find . -type f -not -path './.git/*' -not -path './node_modules/*' -not -path './store/*.png' -not -path './store/*.jpg' -print0 | while IFS= read -r -d '' f; do
             bytes=$(wc -c < "$f")
             if [ "$bytes" -gt 10240 ]; then
               echo "File exceeds 10 KB ($bytes bytes): $f"
@@ -35,3 +36,5 @@ jobs:
         run: python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/hmbs-server.log 2>&1 &
       - name: Run mobile browser smoke test
         run: node tests/playwright-smoke.cjs
+      - name: Run detailed check (share card, share button and check hook; tools/check.js)
+        run: node tools/check.js > check.json || { cat check.json; exit 1; }

@@ -1,0 +1,40 @@
+# 検索エンジン（Bing・Yandex・Naver・Seznam など。Bing の検索結果は DuckDuckGo や ChatGPT の検索などにも使われる）に、
+# ゲームのページが新しくなったことを IndexNow で知らせる。アカウントや Secret は要らない。
+# 鍵はリポジトリの一番上の「880c44b3fdcd862bdf18e72a8c26d739.txt」（中身は鍵そのもの。消したり名前を変えたりしない）。
+# 毎日の更新（10:47 ごろ）のあと、13:37（日本時間）に動き、前の日からゲームのファイル（tools/game-files.sh）が変わっていたときだけ送る。
+name: 検索エンジンに更新を知らせる（IndexNow）
+
+on:
+  schedule:
+    - cron: "37 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: IndexNow で送る
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            CHANGED="$(git log --since='26 hours ago' --name-only --format= | sort -u | bash tools/game-files.sh --stdin)"
+            if [ -z "$CHANGED" ]; then
+              echo "前の日からゲームのファイルは変わっていないので、送らずに終わります。"
+              exit 0
+            fi
+            echo "変わったゲームのファイル："; echo "$CHANGED"
+          fi
+          KEY="$(ls | grep -E '^[0-9a-f]{32}\.txt$' | head -1 | sed 's/\.txt$//')"
+          if [ -z "$KEY" ]; then echo "鍵のファイルがありません。"; exit 1; fi
+          BASE="https://kaisetu.github.io/human-mind-body-simulator/"
+          # 公開されている鍵が読めるか確かめてから送る
+          if [ "$(curl -fsS "${BASE}${KEY}.txt" || true)" != "$KEY" ]; then echo "公開ページの鍵がまだ読めません（GitHub Pages の公開待ち）。"; exit 1; fi
+          BODY="{\"host\":\"kaisetu.github.io\",\"key\":\"${KEY}\",\"keyLocation\":\"${BASE}${KEY}.txt\",\"urlList\":[\"${BASE}\"]}"
+          CODE="$(curl -sS -o resp.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' -d "$BODY")"
+          echo "IndexNow の返事：$CODE"; cat resp.txt || true
+          case "$CODE" in 200|202) echo "送りました。";; *) exit 1;; esac

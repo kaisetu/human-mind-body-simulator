@@ -1,0 +1,4 @@
+# この下の文が main に入ると、GitHub の Secret を登録した SNS（Bluesky・Mastodon・Misskey・Discord）に投稿されます。
+# 「#」で始まる行は投稿されません。書き方の決まりは promo/README.md。
+人体・脳・意識をまるごとシミュレーションするブラウザゲーム「Human Mind-Body Simulator」。睡眠・ホルモン・脳波・感情・記憶が時間とともに影響しあい、自律モードでは本人が考えて動きます。AI が毎日改良中。 #HumanMindBodySimulator
+https://kaisetu.github.io/human-mind-body-simulator/
