@@ -1,0 +1,53 @@
+name: Code quality checks
+
+on:
+  push:
+    branches: [main, "automation/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          set -e
+          for file in *.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+      - name: Validate local HTML asset references
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import sys
+
+          class AssetParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.assets = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "script" and attrs.get("src"):
+                      self.assets.append(attrs["src"].split("?")[0])
+                  elif tag == "link" and attrs.get("rel") == "stylesheet" and attrs.get("href"):
+                      self.assets.append(attrs["href"].split("?")[0])
+
+          parser = AssetParser()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          missing = [asset for asset in parser.assets if not Path(asset).is_file()]
+          if missing:
+              print("Missing local assets:", *missing, sep="\\n- ")
+              sys.exit(1)
+          print(f"Validated {len(parser.assets)} local asset references.")
+          PY
