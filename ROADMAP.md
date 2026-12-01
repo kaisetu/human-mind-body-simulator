@@ -15,12 +15,13 @@
 - PR #3（マージ済み）により、GitHub Actions の Playwright 検査を導入した。
 - GitHub Actions が、push のたびに 14日分の自動実行、全タブ表示、コンソールエラー、現在のセーブと古いセーブの読み込み、外部通信がないことを確認する。
 - ファイル読み取りは、各機能追加・改善の作業内で必要な範囲で行う。
+- ext-snn.js を、計算部の ext-snn-core.js と UI部の ext-snn.js に分割し、index.html の読み込み順を更新した。既存の動作は変えていない。
 
 ## 次にやること
-1. ext-snn.js を 10KB 以下の複数ファイルへ分割する。
-   - 対象：ext-snn.js、index.html、必要なら新規ファイル 2〜3 個。
-   - 内容：スパイキング・ニューラルネットワークの本体、可視化、学習・接続管理を分ける。
-   - 出典：W. Gerstner, W. M. Kistler, R. Naud, L. Paninski, *Neuronal Dynamics* (2014)；W. Maass, “Networks of spiking neurons” (1997)。
+1. 脳領域間の接続を状態に応じて可塑化し、学習・習慣・疲労を脳シミュに反映する。
+   - 対象：ext-snn-core.js、ext-neuro.js、ext-memory.js、必要なら新規ファイル。
+   - 内容：使用頻度・報酬・疲労に応じて接続の強さを変え、脳活動マップと行動へ反映する。
+   - 出典：W. Gerstner, W. M. Kistler, R. Naud, L. Paninski, *Neuronal Dynamics* (2014)；G.-q. Bi, M.-m. Poo, “Synaptic modification by correlated activity” (2001)。
 
 2. 脳領域モデルを役割別に整理し、前頭前野・帯状回・扁桃体・海馬・視床の模擬役割を追加する。
    - 対象：ext-neuro.js、ext-conscious.js、ext-ui.js、必要なら新規ファイル。
@@ -70,5 +71,4 @@
 ## わかっている問題
 - README.md が空で、利用者向けの説明がない。
 - 各模擬数値の出典が、実装とともに ROADMAP へ記録される必要がある。
-- ext-snn.js は 9,863 バイトで、10KB の上限に近いため、最初に分割する。
 - 意識の再現は模擬であり、実際の意識や脳機能を完全に再現するものではない。
