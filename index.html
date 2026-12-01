@@ -1,16 +1,456 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Human Mind-Body Simulator v0.1</title><style>:root{--bg:#0b0f14;--panel:#121a23;--line:#22303d;--txt:#e6edf3;--sub:#8fa3b5;--a:#4cc9f0;--b:#f4a261;--c:#e76f51;--d:#2a9d8f;--e:#9b5de5}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif}header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}h1{font-size:18px;margin:0}small{color:var(--sub)}main{display:grid;grid-template-columns:340px 1fr 340px;gap:12px;padding:12px;max-width:1500px;margin:auto}@media(max-width:1100px){main{grid-template-columns:1fr}}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}h2{font-size:14px;margin:0 0 10px;color:var(--a)}.row{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin:7px 0}.bar{height:8px;background:#1d2833;border-radius:99px;overflow:hidden;margin:3px 0 9px}.bar i{display:block;height:100%;width:0%;background:var(--a);transition:.35s}button{background:#182531;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:13px;cursor:pointer}button:hover{border-color:var(--a);color:var(--a)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#log{height:430px;overflow:auto;font-size:12.5px;line-height:1.55}#log div{padding:6px 8px;border-left:3px solid #2a3b4a;margin-bottom:6px;background:#0e161e;border-radius:0 7px 7px 0}.sys{border-color:#4cc9f0!important}.body{border-color:#f4a261!important}.mind{border-color:#9b5de5!important}.act{border-color:#2a9d8f!important}canvas{width:100%;height:230px;background:#0e161e;border-radius:9px;border:1px solid var(--line)}.tag{font-size:11px;color:#0b0f14;background:var(--a);padding:2px 7px;border-radius:99px;font-weight:700}</style></head><body><header><h1>Human Mind-Body Simulator</h1><small>v0.1 — 人体・脳活動・思考を統合する試作</small><span class="tag">PLAYABLE</span></header><main><section class="panel"><h2>身体状態</h2><div id="body"></div><h2 style="margin-top:14px">脳・精神状態</h2><div id="mind"></div></section><section class="panel"><h2>行動を選択</h2><div class="actions" id="actions"></div><h2 style="margin-top:14px">脳活動マップ</h2><canvas id="brain" width="600" height="230"></canvas><h2 style="margin-top:14px">思考ログ</h2><div id="log"></div></section><section class="panel"><h2>状態診断</h2><div id="diag"></div><h2 style="margin-top:14px">目標</h2><div id="goals"></div><h2 style="margin-top:14px">履歴</h2><div id="hist"></div></section></main><script>
-const S={day:1,hour:8,stamina:80,sleepDebt:10,hunger:35,hydration:40,stress:30,mood:60,focus:70,motivation:55,fatigue:20,trust:50,anxiety:35,arousal:45,money:3000,health:85,work:0,social:0,rest:0,exercise:0,caffeine:0};
-const G=[{t:'作業目標を進める',v:0,need:100},{t:'人間関係を育てる',v:0,need:50},{t:'健康を維持する',v:70,need:100}];
-const A=[{n:'深く作業する',c:'act',f:()=>{if(S.focus<25)return log('mind','集中力が足りず、作業が進まない。');const q=Math.max(0,(S.focus*.5+S.motivation*.3-S.fatigue*.2)/100);S.work+=q*35;S.stamina-=14;S.fatigue+=12;S.hunger+=8;S.hydration-=8;S.arousal+=10;S.motivation+=q*6;log('act','集中して作業した。進捗 +'+Math.round(q*35)+'、疲労 +12。')}},{n:'休憩する',c:'act',f:()=>{S.stamina+=12;S.fatigue-=14;S.stress-=8;S.focus+=6;S.rest++;log('act','休憩した。疲労 -14、ストレス -8。')}},{n:'仮眠をとる',c:'act',f:()=>{S.stamina+=20;S.sleepDebt-=12;S.fatigue-=18;S.focus+=10;S.rest++;log('act','仮眠をとった。睡眠負債 -12、疲労 -18。')}},{n:'夜眠る',c:'act',f:()=>{S.day++;S.hour=8;S.sleepDebt=Math.max(0,S.sleepDebt-55);S.stamina=Math.min(100,S.stamina+55);S.fatigue=Math.max(0,S.fatigue-55);S.stress=Math.max(0,S.stress-18);S.focus=Math.min(100,S.focus+18);S.mood=Math.min(100,S.mood+8);log('sys','Day '+S.day+' が始まった。睡眠負債 -55。')}},{n:'食事をとる',c:'act',f:()=>{S.hunger=Math.max(0,S.hunger-45);S.stamina+=8;S.mood+=5;S.health+=2;log('act','食事をとった。空腹 -45、気分 +5。')}},{n:'水を飲む',c:'act',f:()=>{S.hydration=Math.min(100,S.hydration+30);S.focus+=4;S.fatigue-=4;log('act','水分を補給した。集中力 +4。')}},{n:'運動する',c:'act',f:()=>{S.stamina-=12;S.fatigue+=10;S.stress-=15;S.mood+=10;S.health+=4;S.arousal+=15;S.exercise++;log('act','運動した。ストレス -15、気分 +10、健康 +4。')}},{n:'カフェインをとる',c:'act',f:()=>{S.focus+=18;S.arousal+=20;S.stamina+=6;S.fatigue+=6;S.caffeine++;S.sleepDebt+=6;log('act','カフェインをとった。集中力 +18、睡眠負債 +6。')}},{n:'友人と話す',c:'act',f:()=>{S.social++;S.trust+=6;S.mood+=12;S.stress-=10;S.anxiety-=8;S.stamina-=5;log('act','友人と話した。信頼 +6、気分 +12。')}},{n:'不安を書き出す',c:'mind',f:()=>{S.anxiety-=16;S.stress-=10;S.focus+=5;log('mind','不安を言語化した。不安 -16、ストレス -10。')}},{n:'衝動的に買い物',c:'act',f:()=>{if(S.money<500)return log('mind','お金が足りない。');S.money-=500;S.mood+=14;S.arousal+=12;S.anxiety-=6;log('act','衝動的に買い物した。気分 +14、資金 -500。')}},{n:'目標を再設定する',c:'mind',f:()=>{S.motivation+=15;S.anxiety-=5;S.focus+=4;log('mind','目標を小さく分解し、再設定した。動機 +15。')}}];
-const M=[['stamina','体力'],['sleepDebt','睡眠負債'],['hunger','空腹'],['hydration','水分'],['stress','ストレス'],['fatigue','疲労'],['health','健康'],['money','資金/100']];
-const N=[['focus','集中力'],['motivation','動機'],['mood','気分'],['anxiety','不安'],['arousal','覚醒度'],['trust','信頼']];
-function bar(k,l,v){const c=v>75?'#e76f51':v>50?'#f4a261':'#4cc9f0';return `<div class="row"><span>${l}</span><span>${Math.round(v)}</span></div><div class="bar"><i style="width:${Math.max(0,Math.min(100,v))}%;background:${c}"></i></div>`}
-function render(){document.getElementById('body').innerHTML=M.map(([k,l])=>bar(k,l,k==='money'?S[k]/100:S[k])).join('');document.getElementById('mind').innerHTML=N.map(([k,l])=>bar(k,l,S[k])).join('');document.getElementById('actions').innerHTML=A.map((a,i)=>`<button onclick="doAct(${i})">${a.n}</button>`).join('');document.getElementById('goals').innerHTML=G.map(g=>`<div class="row"><span>${g.t}</span><span>${Math.round(g.v)}/${g.need}</span></div><div class="bar"><i style="width:${Math.min(100,g.v/g.need*100)}%"></i></div>`).join('');document.getElementById('diag').innerHTML=diag();document.getElementById('hist').innerHTML=`作業 ${S.work.toFixed(0)}／休息 ${S.rest}／運動 ${S.exercise}／交流 ${S.social}／カフェイン ${S.caffeine}`}
-function diag(){const d=[];if(S.sleepDebt>50)d.push('睡眠負債が高い：判断精度と集中力が低下');if(S.hunger>70)d.push('空腹が強い：報酬探索と衝動行動が増える');if(S.hydration<30)d.push('水分不足：疲労と注意低下が進行');if(S.stress>70)d.push('慢性的ストレス：回避・衝動・消耗が増える');if(S.anxiety>70)d.push('不安が高い：先延ばしと過剰思考が出やすい');if(S.focus<25)d.push('集中力不足：休息か単純作業を優先');if(S.mood<35)d.push('気分が低い：小さな達成と社会交流が有効');return d.length?d.map(x=>`<div style="font-size:13px;margin:6px 0">• ${x}</div>`).join(''):'<div style="font-size:13px;color:#2a9d8f">主要なリスク状態は検出されていません。</div>'}
-function log(c,t){const d=document.createElement('div');d.className=c;d.textContent=t;const L=document.getElementById('log');L.prepend(d);while(L.children.length>120)L.lastChild.remove()}
-function doAct(i){A[i].f();tick();render();draw()}
-function tick(){S.hour=(S.hour+1)%24;S.hunger=Math.min(100,S.hunger+3);S.hydration=Math.max(0,S.hydration-3);S.fatigue=Math.min(100,S.fatigue+2);S.stress=Math.min(100,S.stress+1);S.anxiety=Math.max(0,S.anxiety+1);S.arousal=Math.max(0,S.arousal-2);S.mood=Math.max(0,S.mood-1);S.focus=Math.max(0,S.focus-2);if(S.sleepDebt>60){S.focus-=3;S.anxiety+=2}if(S.hunger>80){S.mood-=3;S.focus-=2}if(S.stress>80){S.health-=2;S.anxiety+=2}if(S.health<40){S.stamina-=3;S.mood-=2}S.work=Math.max(0,S.work-1);S.motivation=Math.max(0,S.motivation-1);if(S.work>=100){G[0].v+=S.work;S.work=0;S.mood+=15;S.motivation+=10;log('sys','作業目標を達成。気分と動機が上昇。')}if(S.social>=5){G[1].v+=S.social;S.social=0;S.trust+=5;log('sys','人間関係が深まった。')}if(S.health>=100){G[2].v=100;S.health=95;log('sys','健康状態が非常に良好。')}else G[2].v=Math.max(0,S.health)}
-function draw(){const c=document.getElementById('brain'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const R=[['前頭前野 / 実行機能',S.focus,'#4cc9f0'],['報酬系 / 動機',S.motivation,'#2a9d8f'],['扁桃体 / 脅威・不安',S.anxiety,'#e76f51'],['帯状回 / ストレス監視',S.stress,'#f4a261'],['海馬 / 記憶',Math.max(10,100-S.fatigue),'#9b5de5'],['視床 / 覚醒',S.arousal,'#ffd166']];R.forEach((r,i)=>{const y=28+i*33,w=180+r[1]/100*380;x.fillStyle='#1d2833';x.fillRect(120,y-9,440,18);x.fillStyle=r[2];x.fillRect(120,y-9,w,18);x.fillStyle='#e6edf3';x.font='12px sans-serif';x.fillText(r[0],8,y+4);x.fillText(Math.round(r[1]),570,y+4)})}
-render();draw();log('sys','シミュレーション開始。Day 1、8:00。');log('mind','軽い睡眠負債と空腹を感じています。');
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Human Mind-Body Simulator v0.2</title><style>
+:root{--bg:#0b0f14;--panel:#121a23;--line:#22303d;--txt:#e6edf3;--sub:#8fa3b5;--a:#4cc9f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif}
+header{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:#0b0f14ee;z-index:5}
+h1{font-size:16px;margin:0}small,.sub{color:var(--sub)}
+#clock{font-size:18px;font-weight:700;color:var(--a);min-width:150px}
+main{display:grid;grid-template-columns:300px 1fr 330px;gap:10px;padding:10px;max-width:1500px;margin:auto}
+@media(max-width:1000px){main{grid-template-columns:1fr}#colC{order:-1}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+h2{font-size:13px;margin:0 0 8px;color:var(--a)}
+.row{display:flex;justify-content:space-between;font-size:12px;margin:5px 0 1px}
+.bar{height:6px;background:#1d2833;border-radius:99px;overflow:hidden;margin-bottom:5px}.bar i{display:block;height:100%;transition:width .3s}
+button{background:#182531;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:13px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--a)}button.on{background:#0f3a4a;border-color:var(--a);color:var(--a)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px}
+.ctl{display:flex;gap:6px;flex-wrap:wrap}
+canvas{width:100%;background:#0e161e;border-radius:9px;border:1px solid var(--line);display:block}
+#log,#memList{max-height:300px;overflow:auto;font-size:12px;line-height:1.5}
+#log div,#memList div{padding:4px 7px;border-left:3px solid #2a3b4a;margin-bottom:4px;background:#0e161e;border-radius:0 6px 6px 0}
+.sys{border-color:#4cc9f0!important}.body{border-color:#f4a261!important}.mind{border-color:#9b5de5!important}.act{border-color:#2a9d8f!important}.soc{border-color:#ff7eb6!important}.warn{border-color:#e76f51!important}
+.tag{font-size:11px;color:#0b0f14;background:var(--a);padding:2px 7px;border-radius:99px;font-weight:700}
+.npc{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0;font-size:12px}
+.pill{padding:2px 8px;border-radius:99px;background:#1d2833;font-size:11px}
+</style></head><body><header>
+<h1>Human Mind-Body Simulator</h1><span class="tag">v0.2</span>
+<span id="clock">Day 1</span><span class="pill" id="emo"></span>
+<div class="ctl"><button id="sp0" onclick="uiSpeed(0)">⏸</button><button id="sp1" onclick="uiSpeed(1)">▶</button><button id="sp2" onclick="uiSpeed(2)">▶▶</button><button id="sp3" onclick="uiSpeed(3)">▶▶▶</button><button id="autoBtn" onclick="uiAuto()">自律モード OFF</button></div>
+<div class="ctl"><button onclick="uiSave()">セーブ</button><button onclick="uiLoad()">ロード</button><button onclick="uiReset()">リセット</button></div>
+<small id="busy" style="width:100%"></small>
+</header>
+<main>
+<section id="colA"><div class="panel"><h2>身体</h2><div id="bodyBars"></div></div><div class="panel"><h2>ホルモン・生理</h2><div id="hormBars"></div></div><div class="panel"><h2>脳・精神</h2><div id="mindBars"></div></div></section>
+<section id="colC"><div class="panel"><h2>行動（手動）</h2><div id="actions"></div></div>
+<div class="panel"><h2>人間関係・会話</h2><div id="npcPanel"></div></div>
+<div class="panel"><h2>脳活動マップ</h2><canvas id="brain" width="600" height="260"></canvas><div style="height:8px"></div><canvas id="eeg" width="600" height="90"></canvas></div>
+<div class="panel"><h2>48時間の推移</h2><canvas id="chart" width="600" height="170"></canvas></div></section>
+<section id="colR"><div class="panel"><h2>思考・出来事ログ</h2><div id="log"></div></div><div class="panel"><h2>状態診断</h2><div id="diag"></div></div><div class="panel"><h2>目標</h2><div id="goals"></div></div><div class="panel"><h2>記憶（感情の重み）</h2><div id="memList"></div></div><div class="panel"><h2>睡眠記録</h2><div id="sleepList"></div></div></section>
+</main><script>
+const $=id=>document.getElementById(id);
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const rnd=()=>Math.random();
+const DAY=1440;
+const SAVE_KEY='hmbs_v2';
+let S=null;
+const SPEEDS=[0,10,40,150];
+const NPC_DEF={
+ miki:{name:'ミキ',role:'友人',av:(h)=>h>=12&&h<23},
+ taka:{name:'タカ',role:'同僚',av:(h)=>h>=9&&h<18},
+ haru:{name:'ハル',role:'家族',av:(h)=>h>=6&&h<23}
+};
+function newState(){return{
+ min:8*60,asleep:false,sleepStart:0,napUntil:null,sleepAcc:{l:0,d:0,r:0},busyUntil:0,
+ stamina:80,hunger:35,hydration:55,glucose:90,glucoseBoost:0,stress:25,fatigue:20,health:85,money:30000,
+ sleepPressure:25,caffeine:0,exBoost:0,
+ cortisol:60,melatonin:5,adrenaline:20,dopamine:50,serotonin:55,hr:68,
+ mood:60,focus:70,motivation:55,anxiety:25,arousal:45,
+ work:0,goalsDone:0,lastSocial:8*60-360,lastEvent:0,lastMono:0,exDay:-1,curAct:'',
+ npc:{miki:{aff:50,trust:50},taka:{aff:40,trust:40},haru:{aff:60,trust:60}},
+ mem:[],hist:[],log:[],sleepHist:[],counts:{},collapses:0,
+ auto:false,speed:0,traits:{impulsive:0.4}
+}}
+const hour=()=>(S.min%DAY)/60;
+const dayNo=()=>Math.floor(S.min/DAY)+1;
+const fmt=m=>{const d=Math.floor(m/DAY)+1,mm=Math.floor(m%DAY);return 'Day '+d+' '+String(Math.floor(mm/60)).padStart(2,'0')+':'+String(mm%60).padStart(2,'0')};
+const circ=h=>50+40*Math.cos(2*Math.PI*(h-16)/24)-8*Math.exp(-Math.pow(h-14,2)/2);
+const nightF=h=>Math.max(0,Math.cos(2*Math.PI*(h-3)/24));
+function alertness(){return clamp(0.45*circ(hour())+0.45*(100-S.sleepPressure)+Math.min(20,S.caffeine/5)-0.15*S.fatigue+10)}
+function drift(k,t,r,dt){S[k]+=(t-S[k])*Math.min(1,r*dt)}
+function lg(c,t){S.log.unshift({m:S.min,c:c,t:t});if(S.log.length>150)S.log.length=150}
+function remember(a,text,v){S.mem.unshift({m:S.min,a:a,t:text,v:clamp(v,-1,1)});if(S.mem.length>80)S.mem.length=80}
+function memTone(){let sw=0,w=0;for(const m of S.mem.slice(0,12)){const k=Math.exp(-(S.min-m.m)/1440);sw+=m.v*k;w+=k}return clamp(sw/(w+1),-1,1)}
+function memBias(id){const l=S.mem.filter(m=>m.a===id).slice(0,6);if(!l.length)return 0;return l.reduce((s,m)=>s+m.v,0)/l.length}
+function loneliness(){return clamp((S.min-S.lastSocial)/60*2)}
+function emotion(){
+ if(S.asleep)return '睡眠中';
+ if(S.fatigue>78||S.stamina<15)return '疲弊';
+ if(S.stress>72)return '強いストレス';
+ if(S.anxiety>62)return '不安・緊張';
+ if(S.mood<32)return '憂うつ';
+ if(S.mood>76&&S.arousal>55)return '高揚';
+ if(S.mood>62)return '穏やか・満足';
+ return '平静';
+}
+function sleepStage(el){
+ const k=Math.floor(el/90),p=el%90;
+ const remLen=Math.min(35,15+6*k),deepLen=Math.max(0,40-12*k),remStart=90-remLen;
+ if(p<15)return 'l';if(p<15+deepLen)return 'd';if(p<remStart)return 'l';return 'r';
+}
+function startSleep(nap,why){
+ S.asleep=true;S.sleepStart=S.min;S.sleepAcc={l:0,d:0,r:0};S.napUntil=nap?S.min+30:null;S.busyUntil=S.min;
+ lg('body',(nap?'仮眠に入った。':'就寝した。')+(why?'（'+why+'）':''));
+}
+function wake(forced){
+ const a=S.sleepAcc,tot=a.l+a.d+a.r;
+ S.asleep=false;S.cortisol=clamp(S.cortisol+15);
+ if(S.napUntil===null&&tot>=120){
+  const q=clamp(Math.min(1,tot/450)*50+Math.min(1,a.d/80)*25+Math.min(1,a.r/90)*25);
+  S.sleepHist.unshift({m:S.min,tot:tot,d:a.d,r:a.r,q:Math.round(q)});if(S.sleepHist.length>14)S.sleepHist.length=14;
+  S.mood=clamp(S.mood+(q-60)*0.15);S.focus=clamp(S.focus-8);
+  lg('body','起床。睡眠 '+(tot/60).toFixed(1)+'時間／深い '+(a.d/60).toFixed(1)+'h／REM '+(a.r/60).toFixed(1)+'h／質 '+Math.round(q));
+  remember('sleep','睡眠の質 '+Math.round(q),(q-60)/60);
+ }else{
+  S.focus=clamp(S.focus-4);lg('body',S.napUntil!==null?'仮眠から起きた。少しすっきりした。':'短い睡眠で目が覚めた。');
+ }
+ S.napUntil=null;S.busyUntil=S.min;
+}
+function collapse(why){
+ S.collapses++;lg('warn','体が限界を迎えて倒れた（'+why+'）。回復のため強制的に休養。');
+ S.money=Math.max(0,S.money-8000);S.health=Math.max(S.health,35);S.stamina=Math.max(S.stamina,30);S.hydration=Math.max(S.hydration,50);S.hunger=Math.min(S.hunger,60);
+ remember('collapse','倒れてしまった',-0.9);S.stress=clamp(S.stress+10);
+ startSleep(false,'強制休養');
+}
+function step(dt){
+ const h=hour();
+ if(S.asleep)sleepStep(dt,h);else awakeStep(dt,h);
+ common(dt,h);
+ S.min+=dt;
+ if(Math.floor(S.min/30)!==Math.floor((S.min-dt)/30)){
+  S.hist.push({m:S.min,mood:S.mood,focus:S.focus,fatigue:S.fatigue,sp:S.sleepPressure,stress:S.stress});
+  if(S.hist.length>96)S.hist.shift();
+ }
+ if(S.min-S.lastEvent>=60){S.lastEvent=S.min;maybeEvent()}
+}
+function sleepStep(dt,h){
+ const el=S.min-S.sleepStart,st=sleepStage(el);S.sleepAcc[st]+=dt;
+ const dec=st==='d'?0.22:0.15;
+ S.sleepPressure=clamp(S.sleepPressure-dec*dt);
+ S.fatigue=clamp(S.fatigue-(st==='d'?0.28:st==='l'?0.14:0.1)*dt);
+ S.stamina=clamp(S.stamina+0.2*dt);
+ S.stress=clamp(S.stress-(st==='r'?0.1:0.04)*dt);
+ S.anxiety=clamp(S.anxiety-(st==='r'?0.1:0.02)*dt);
+ if(st==='d')S.health=clamp(S.health+0.012*dt);
+ if(st==='r'){for(const m of S.mem){if(m.v<0)m.v*=(1-0.003*dt)}}
+ S.hunger=clamp(S.hunger+0.025*dt);S.hydration=clamp(S.hydration-0.015*dt);
+ S.arousal=clamp(S.arousal-0.3*dt,5,100);
+ S.focus=clamp(S.focus-0.2*dt);
+ if(S.hunger>=95||S.hydration<=8){wake(true);lg('warn','空腹や喉の渇きで目が覚めた。');return}
+ if(S.napUntil!==null){if(S.min+dt>=S.napUntil)wake(false)}
+ else if((el>=360&&S.sleepPressure<=10&&h>=5.5&&h<21)||el>=600)wake(false);
+}
+function awakeStep(dt,h){
+ S.sleepPressure=clamp(S.sleepPressure+0.07*dt);
+ S.hunger=clamp(S.hunger+0.08*dt);S.hydration=clamp(S.hydration-0.05*dt);
+ S.fatigue=clamp(S.fatigue+0.025*dt);S.stamina=clamp(S.stamina-0.03*dt);
+ const A=alertness();
+ drift('arousal',clamp(20+A*0.45+S.adrenaline*0.2),0.03,dt);
+ let ft=A*0.85+(S.hydration<30?-10:0)+(S.hunger>75?-10:0)+(S.anxiety>70?-10:0)+(S.motivation-50)*0.1+8;
+ drift('focus',clamp(ft),0.025,dt);
+ const good=S.stamina>30&&S.hydration>25&&S.hunger<85&&S.stress<75;
+ S.health=clamp(S.health+(good?0.002:-0.012)*dt);
+ if(S.sleepPressure>=98&&!S.asleep){startSleep(false,'意識が途切れた');lg('warn','強い眠気で意識が途切れた。')}
+ if(S.stamina<=0)collapse('体力切れ');else if(S.health<=3)collapse('健康悪化');
+}
+function common(dt,h){
+ const aw=!S.asleep;
+ drift('cortisol',clamp(50+45*Math.cos(2*Math.PI*(h-8)/24)+S.stress*0.25-20,5,100),0.01,dt);
+ drift('melatonin',clamp(nightF(h)*85-S.caffeine*0.05-(aw&&S.arousal>60?10:0),2,100),0.01,dt);
+ drift('adrenaline',clamp(12+S.arousal*0.3+S.stress*0.25+S.exBoost*0.5,5,100),0.05,dt);
+ drift('dopamine',clamp(40+S.motivation*0.25+(S.mood-50)*0.3,10,95),0.01,dt);
+ drift('serotonin',clamp(35+S.mood*0.3+((h>=8&&h<17&&aw)?6:0),10,95),0.005,dt);
+ S.exBoost*=Math.pow(0.5,dt/20);S.caffeine*=Math.pow(0.5,dt/300);S.glucoseBoost*=Math.pow(0.5,dt/60);
+ drift('hr',aw?62+S.arousal*0.15+S.adrenaline*0.15+S.exBoost*0.6:52+S.adrenaline*0.05,0.1,dt);
+ S.glucose=clamp(95-S.hunger*0.3+S.glucoseBoost,50,180);
+ const lone=loneliness();
+ const moodT=57+(S.serotonin-50)*0.3+(S.dopamine-50)*0.2-S.stress*0.2-S.anxiety*0.12-S.fatigue*0.1-(S.hunger>80?10:0)-(S.hydration<25?5:0)+memTone()*8-(lone>40?(lone-40)*0.12:0);
+ drift('mood',clamp(moodT),0.003,dt);
+ drift('stress',clamp(20+(S.sleepPressure>70?(S.sleepPressure-70)*0.5:0)+(S.cortisol-50)*0.1+(S.hunger>85?8:0)),0.004,dt);
+ drift('anxiety',clamp(12+S.stress*0.3+(S.sleepPressure>75?8:0)+Math.max(0,-memTone())*15),0.004,dt);
+ drift('motivation',clamp(50+(S.mood-50)*0.3+(S.dopamine-50)*0.2-(S.fatigue>70?15:0)),0.003,dt);
+}
+const EVENTS=[
+ {t:'同僚から急な依頼が入った',w:1.2,f(){S.stress=clamp(S.stress+8);S.anxiety=clamp(S.anxiety+4);S.npc.taka.trust=clamp(S.npc.taka.trust+1)},v:-0.5},
+ {t:'友人から嬉しい連絡が来た',w:1,f(){S.mood=clamp(S.mood+8);S.npc.miki.aff=clamp(S.npc.miki.aff+3);S.lastSocial=S.min},v:0.6},
+ {t:'近所の騒音が気になった',w:0.8,f(){S.stress=clamp(S.stress+5);if(S.asleep&&rnd()<0.3){wake(true)}},v:-0.3},
+ {t:'仕事ぶりを褒められた',w:0.8,f(){S.mood=clamp(S.mood+10);S.motivation=clamp(S.motivation+6)},v:0.7},
+ {t:'悪いニュースを目にした',w:0.7,f(){S.anxiety=clamp(S.anxiety+10);S.mood=clamp(S.mood-6)},v:-0.7},
+ {t:'気持ちのよい天気だった',w:1,f(){S.mood=clamp(S.mood+5);S.serotonin=clamp(S.serotonin+4)},v:0.3},
+ {t:'小さなミスをした',w:0.9,f(){S.stress=clamp(S.stress+6);S.mood=clamp(S.mood-5)},v:-0.4},
+ {t:'臨時収入があった',w:0.4,f(){S.money+=3000;S.mood=clamp(S.mood+5)},v:0.4}
+];
+function maybeEvent(){
+ if(rnd()>(S.asleep?0.03:0.09))return;
+ const pool=EVENTS;
+ let tw=pool.reduce((s,e)=>s+e.w,0),r=rnd()*tw,ev=pool[0];
+ for(const e of pool){r-=e.w;if(r<=0){ev=e;break}}
+ ev.f();lg(ev.v>=0?'soc':'warn','出来事：'+ev.t);remember('event',ev.t,ev.v);
+}
+function advance(minutes,fromLoop){
+ let r=minutes;
+ while(r>0){const d=Math.min(5,r);step(d);r-=d;if(fromLoop&&S.auto)autoDecide()}
+}
+function npcAvail(k){return NPC_DEF[k].av(hour())}
+const ACT={
+ work:{n:'仕事に集中',dur:60,ok:()=>!S.asleep&&S.focus>=15,
+  do(){const q=clamp((S.focus*0.6+S.motivation*0.3-S.fatigue*0.2)/100,0,1);const p=25*q;S.work+=p;S.fatigue=clamp(S.fatigue+6);S.stress=clamp(S.stress+5);S.hunger=clamp(S.hunger+3);S.hydration=clamp(S.hydration-3);S.motivation=clamp(S.motivation+q*2-1);S.mood=clamp(S.mood+(q-0.4)*4);S.arousal=clamp(S.arousal+5);
+   lg('act','仕事に集中した。進捗 +'+p.toFixed(0)+'（質 '+Math.round(q*100)+'%）');
+   if(S.work>=100){S.work-=100;S.goalsDone++;S.money+=5000;S.mood=clamp(S.mood+12);S.motivation=clamp(S.motivation+8);lg('sys','仕事の区切りを達成。報酬 +5,000、達成感で気分上昇。');remember('goal','仕事を一区切り達成',0.8)}},
+  sc(){const h=hour(),biz=h>=9&&h<18;return[(biz?35:8)+S.motivation*0.3+(S.focus-50)*0.4-S.fatigue*0.25-S.stress*0.1,biz?'勤務時間で、集中できる状態だから':'進めておきたいことがあるから']}},
+ rest:{n:'休憩する',dur:20,ok:()=>!S.asleep,
+  do(){S.fatigue=clamp(S.fatigue-5);S.stress=clamp(S.stress-4);S.focus=clamp(S.focus+3);S.arousal=clamp(S.arousal-5);S.stamina=clamp(S.stamina+3);lg('act','休憩した。疲労とストレスが少し和らいだ。')},
+  sc(){return[S.fatigue*0.5+S.stress*0.35-25,'疲れとストレスが溜まっているから']}},
+ nap:{n:'仮眠する',dur:30,ok:()=>!S.asleep,
+  do(){startSleep(true,'短い仮眠')},
+  sc(){const h=hour();return(h>=12&&h<17&&S.sleepPressure>55)?[S.sleepPressure*0.8-30,'午後の眠気が強いから']:[-99,'']}},
+ sleep:{n:'就寝する',dur:0,ok:()=>!S.asleep,
+  do(){startSleep(false,'')},
+  sc(){const h=hour();const night=(h>=21.5||h<4);if(night)return[S.sleepPressure*1.2+20-45,'睡眠圧が高く、夜の時間帯だから'];if(S.sleepPressure>88)return[45,'眠気が限界に近いから'];return[-99,'']}},
+ eat:{n:'食事をとる',dur:30,ok:()=>!S.asleep&&S.hunger>=20&&S.money>=600,
+  do(){S.hunger=clamp(S.hunger-45);S.glucoseBoost+=25;S.stamina=clamp(S.stamina+6);S.mood=clamp(S.mood+4);S.serotonin=clamp(S.serotonin+2);S.money-=600;lg('act','食事をとった。空腹が満たされた。')},
+  sc(){const h=hour(),meal=(h>=7&&h<9.5)||(h>=12&&h<14)||(h>=18&&h<21);return[S.hunger*1.1+(meal?15:0)-30,'お腹が空いていて食事の時間だから']}},
+ water:{n:'水を飲む',dur:5,ok:()=>!S.asleep&&S.hydration<90,
+  do(){S.hydration=clamp(S.hydration+35);S.focus=clamp(S.focus+2);lg('act','水分を補給した。')},
+  sc(){return[(55-S.hydration)*1.6-5,'喉が渇いてきたから']}},
+ exercise:{n:'運動する',dur:45,ok:()=>!S.asleep&&S.stamina>=30&&S.hunger<80&&S.hydration>20,
+  do(){S.stamina=clamp(S.stamina-12);S.fatigue=clamp(S.fatigue+5);S.stress=clamp(S.stress-12);S.mood=clamp(S.mood+8);S.health=clamp(S.health+1.5);S.hunger=clamp(S.hunger+8);S.hydration=clamp(S.hydration-10);S.dopamine=clamp(S.dopamine+8);S.arousal=clamp(S.arousal+15);S.exBoost=60;S.exDay=dayNo();lg('act','運動した。ストレスが減り、気分が上がった。')},
+  sc(){const h=hour();return[-10+(S.stamina>55?15:-30)+(((h>=6&&h<9)||(h>=17&&h<20.5))?20:0)+S.stress*0.3+(S.health<70?10:0)-S.fatigue*0.3-(S.exDay===dayNo()?35:0)+S.traits.impulsive*5,'体を動かしてストレスを減らしたいから']}},
+ coffee:{n:'コーヒー',dur:5,ok:()=>!S.asleep&&S.caffeine<250&&S.money>=300,
+  do(){S.caffeine+=100;S.money-=300;S.arousal=clamp(S.arousal+10);S.mood=clamp(S.mood+1);lg('act','コーヒーを飲んだ。覚醒度が上がった（夜は睡眠に影響）。')},
+  sc(){const h=hour();return h<15?[(60-alertness())*1.3-S.caffeine*0.3-10,'頭がぼんやりしているから']:[-99,'']}},
+ talk:{n:'誰かと話す',dur:30,ok:()=>false,do(){},
+  sc(){const l=loneliness();const any=Object.keys(NPC_DEF).some(npcAvail);return any?[l*0.7+(S.mood<45?10:0)+(S.stress>60?10:0)-20,'人と話したい気持ちが強いから']:[-99,'']}},
+ journal:{n:'不安を書き出す',dur:15,ok:()=>!S.asleep,
+  do(){S.anxiety=clamp(S.anxiety-12);S.stress=clamp(S.stress-6);S.focus=clamp(S.focus+2);for(const m of S.mem.slice(0,10)){if(m.v<0)m.v*=0.7}lg('mind','気持ちを書き出して整理した。嫌な記憶の重さが和らいだ。')},
+  sc(){return[S.anxiety*0.9-22,'不安が頭から離れないから']}},
+ meditate:{n:'呼吸を整える',dur:15,ok:()=>!S.asleep,
+  do(){S.arousal=clamp(S.arousal-10);S.stress=clamp(S.stress-8);S.anxiety=clamp(S.anxiety-6);S.focus=clamp(S.focus+2);lg('mind','深呼吸と瞑想で気持ちが落ち着いた。')},
+  sc(){return[S.stress*0.5+S.anxiety*0.3-20,'気持ちを落ち着けたいから']}},
+ walk:{n:'散歩する',dur:30,ok:()=>!S.asleep&&S.stamina>20,
+  do(){const h=hour(),day=h>=7&&h<17;S.serotonin=clamp(S.serotonin+(day?4:1));S.stress=clamp(S.stress-6);S.mood=clamp(S.mood+(day?6:3));S.stamina=clamp(S.stamina-3);S.hydration=clamp(S.hydration-3);S.health=clamp(S.health+0.3);if(!day)S.anxiety=clamp(S.anxiety+2);lg('act','散歩した。'+(day?'日光を浴びて気分転換になった。':'夜道を静かに歩いた。'))},
+  sc(){const h=hour();return[10+((h>=7&&h<17)?10:0)+S.stress*0.2-S.fatigue*0.25+(S.serotonin<45?8:0),'外の空気で気分を変えたいから']}},
+ shop:{n:'衝動買い',dur:30,ok:()=>!S.asleep&&S.money>=5000,
+  do(){S.money-=5000;S.mood=clamp(S.mood+10);S.dopamine=clamp(S.dopamine+10);S.anxiety=clamp(S.anxiety-3);if(S.money<20000)S.stress=clamp(S.stress+5);lg('act','衝動的に買い物をした。一瞬気分が上がった。');if(S.money<15000)remember('shop','使いすぎたかもしれない',-0.3)},
+  sc(){return(S.mood<42&&S.money>=10000)?[10+(50-S.mood)*0.9*S.traits.impulsive*2,'気分が沈んで、何かで埋めたいから']:[-99,'']}},
+ goal:{n:'目標を見直す',dur:10,ok:()=>!S.asleep,
+  do(){S.motivation=clamp(S.motivation+8);S.anxiety=clamp(S.anxiety-4);lg('mind','目標を小さく分解した。やる気が戻ってきた。')},
+  sc(){return S.motivation<40?[(40-S.motivation)*1.5,'やる気が落ちているから']:[-99,'']}},
+ idle:{n:'ぼんやり過ごす',dur:20,ok:()=>!S.asleep,
+  do(){S.arousal=clamp(S.arousal-3);S.stress=clamp(S.stress-1)},
+  sc(){return[10,'特にやるべきことがないから']}}
+};
+const MANUAL_ORDER=['work','rest','nap','sleep','eat','water','exercise','coffee','journal','meditate','walk','shop','goal'];
+const ACT_JP={work:'仕事',rest:'休憩',nap:'仮眠',sleep:'就寝',eat:'食事',water:'水分補給',exercise:'運動',coffee:'コーヒー',talk:'会話',journal:'書き出し',meditate:'瞑想',walk:'散歩',shop:'買い物',goal:'目標見直し',idle:'ぼんやり'};
+function doAction(id,auto){
+ const a=ACT[id];if(!a||!a.ok())return false;
+ const before=S.mood;S.curAct=id;a.do();
+ const dv=S.mood-before;S.counts[id]=(S.counts[id]||0)+1;
+ if(Math.abs(dv)>=2&&id!=='sleep')remember(id,ACT_JP[id]+'で気分が'+(dv>0?'上がった':'下がった'),dv/12);
+ if(id==='sleep'||id==='nap')return true;
+ if(auto)S.busyUntil=S.min+a.dur;else advance(a.dur,false);
+ return true;
+}
+const STYLES={empathy:'共感してもらう',consult:'相談する',chat:'雑談する',debate:'意見をぶつける'};
+const REPLY={
+ miki:{ok:['「それ、わかるよ。話してくれてありがとう」','「大丈夫、ちゃんと味方だよ」','「ふふ、それ最高だね」'],ng:['「ごめん、ちょっと今余裕なくて…」','「うーん、そうは思わないかな」']},
+ taka:{ok:['「なるほど、その視点は参考になります」','「じゃあ一緒に進めましょう」','「それは助かります」'],ng:['「今は手一杯で…また後で」','「それは少し違うんじゃないですか」']},
+ haru:{ok:['「無理しないでね。ご飯ちゃんと食べてる？」','「いつでも話聞くからね」','「そっか、えらいね」'],ng:['「ちゃんと休んでる？心配だよ」','「もう、そういう言い方しないで」']}
+};
+function talk(k,style,auto){
+ const n=S.npc[k],d=NPC_DEF[k];if(!npcAvail(k)||S.asleep)return false;
+ let p=0.55+(n.aff-50)/200+(S.mood-50)/300-S.stress/400-(S.focus<30?0.1:0);
+ if(style==='chat')p+=0.1;if(style==='debate')p-=0.15;if(style==='consult')p+=(n.trust-50)/150;if(style==='empathy')p+=0.05;
+ const ok=rnd()<clamp(p,0.1,0.95);
+ const line=(ok?REPLY[k].ok:REPLY[k].ng);const text=line[Math.floor(rnd()*line.length)];
+ if(ok){n.aff=clamp(n.aff+(style==='chat'?4:3));n.trust=clamp(n.trust+(style==='consult'?5:2));S.mood=clamp(S.mood+8);S.stress=clamp(S.stress-8);S.anxiety=clamp(S.anxiety-(style==='consult'?10:5));S.dopamine=clamp(S.dopamine+3);
+  lg('soc',d.name+'（'+d.role+'）と'+STYLES[style]+'：'+text);remember('talk',d.name+'との会話が良かった',0.5)}
+ else{n.aff=clamp(n.aff-(style==='debate'?4:2));S.mood=clamp(S.mood-4);S.stress=clamp(S.stress+4);
+  lg('warn',d.name+'（'+d.role+'）と'+STYLES[style]+'：'+text);remember('talk',d.name+'との会話がうまくいかなかった',-0.4)}
+ S.lastSocial=S.min;S.curAct='talk';S.counts.talk=(S.counts.talk||0)+1;
+ const dur=style==='debate'?40:30;
+ if(auto)S.busyUntil=S.min+dur;else advance(dur,false);
+ return true;
+}
+function autoTalk(){
+ const av=Object.keys(NPC_DEF).filter(npcAvail);if(!av.length)return false;
+ av.sort((a,b)=>S.npc[b].aff-S.npc[a].aff);const k=av[0];
+ const style=(S.stress>60||S.anxiety>55)?'consult':(S.mood<45?'empathy':'chat');
+ return talk(k,style,true);
+}
+function autoDecide(){
+ if(S.asleep||S.min<S.busyUntil)return;
+ let best=null,bs=-1e9,why='';
+ for(const id of Object.keys(ACT)){
+  const a=ACT[id];if(id!=='talk'&&!a.ok())continue;
+  const r=a.sc();let s=r[0]+memBias(id)*3+(rnd()*16-8);
+  if(s>bs){bs=s;best=id;why=r[1]}
+ }
+ if(!best)return;
+ if(best==='talk'){if(autoTalk())lg('mind','（'+why+'）');return}
+ lg('mind','考え：'+ACT_JP[best]+'にしよう。'+why+'。');
+ doAction(best,true);
+ if(S.min-S.lastMono>=120){S.lastMono=S.min;lg('mind',monologue())}
+}
+function monologue(){
+ const t=[];
+ if(S.sleepPressure>80)t.push('まぶたが重い。頭が回らない。');
+ if(S.hunger>70)t.push('お腹が鳴っている。食べ物のことばかり考えてしまう。');
+ if(S.hydration<30)t.push('喉がカラカラだ。');
+ if(S.stress>65)t.push('やることが重なって息が詰まる。');
+ if(S.anxiety>55)t.push('嫌な想像が頭をぐるぐる回る。');
+ if(S.mood<35)t.push('何をしても気が乗らない。');
+ if(S.mood>70)t.push('今日は調子がいい。何でもできそうだ。');
+ if(loneliness()>60)t.push('最近、誰とも話していない気がする。');
+ const bad=S.mem.find(m=>m.v<=-0.4&&S.min-m.m<1440),good=S.mem.find(m=>m.v>=0.5&&S.min-m.m<1440);
+ if(bad)t.push('「'+bad.t+'」のことが頭から離れない。');
+ if(good)t.push('「'+good.t+'」を思い出すと少し気が楽になる。');
+ if(!t.length)t.push('特に気になることはない。静かな時間だ。');
+ return '内心：'+t.slice(0,2).join('');
+}
+function diagList(){
+ const d=[];
+ if(S.sleepPressure>75)d.push('睡眠圧が高い：集中力・判断力が低下し、不安が増える');
+ if(S.hunger>70)d.push('空腹：気分と集中力が落ち、衝動的になりやすい');
+ if(S.hydration<30)d.push('水分不足：疲労感と注意力低下');
+ if(S.stress>65)d.push('ストレス高：不安・消耗・健康悪化につながる');
+ if(S.anxiety>60)d.push('不安が強い：書き出しや瞑想、相談が有効');
+ if(S.fatigue>70)d.push('疲労蓄積：休息と良質な睡眠が必要');
+ if(S.mood<35)d.push('気分が低い：散歩・会話・小さな達成が有効');
+ if(loneliness()>70)d.push('孤立気味：誰かと話すと気分とストレスが改善');
+ if(S.caffeine>150&&hour()>=15)d.push('カフェインが残っている：今夜の入眠と深い睡眠を妨げる');
+ return d;
+}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));lg('sys','セーブしました。');return true}catch(e){return false}}
+function load(){try{const r=localStorage.getItem(SAVE_KEY);if(!r)return false;S=Object.assign(newState(),JSON.parse(r));S.speed=0;return true}catch(e){return false}}
+function reset(){S=newState();lg('sys','新しいシミュレーションを開始しました。');lg('mind',monologue())}
+const CACHE={};
+function setHTML(id,h){if(CACHE[id]!==h){CACHE[id]=h;const e=$(id);if(e)e.innerHTML=h}}
+function bar(l,v,bad,txt){
+ const p=clamp(v);const col=bad?(p>75?'#e76f51':p>50?'#f4a261':'#4cc9f0'):(p<25?'#e76f51':p<45?'#f4a261':'#4cc9f0');
+ return '<div class="row"><span>'+l+'</span><span>'+(txt!==undefined?txt:Math.round(v))+'</span></div><div class="bar"><i style="width:'+p+'%;background:'+col+'"></i></div>';
+}
+function hbar(l,v,txt,col){const p=clamp(v);return '<div class="row"><span>'+l+'</span><span>'+(txt!==undefined?txt:Math.round(v))+'</span></div><div class="bar"><i style="width:'+p+'%;background:'+col+'"></i></div>'}
+function hh(m){const mm=Math.floor(m%DAY);return String(Math.floor(mm/60)).padStart(2,'0')+':'+String(mm%60).padStart(2,'0')}
+let actKey='';
+function renderActions(){
+ let ids=[];
+ if(S.asleep){ids=['wake','skipwake']}
+ else{ids=MANUAL_ORDER.filter(id=>ACT[id].ok())}
+ const npcs=Object.keys(NPC_DEF).map(k=>npcAvail(k)&&!S.asleep?k:'');
+ const key=ids.join(',')+'|'+npcs.join(',');
+ if(key===actKey)return;actKey=key;
+ let h='';
+ if(S.asleep){
+  h+='<div class="grid"><button onclick="uiWake()">起きる</button><button onclick="uiSkipWake()">自然に目覚めるまで進める</button></div>';
+ }else{
+  h+='<div class="grid">'+ids.map(id=>'<button onclick="uiAct(\''+id+'\')">'+ACT[id].n+'<br><span class="sub">'+(ACT[id].dur?ACT[id].dur+'分':'')+'</span></button>').join('')+'</div>';
+ }
+ h+='<div class="ctl" style="margin-top:8px"><button onclick="uiSkip(30)">+30分</button><button onclick="uiSkip(120)">+2時間</button><button onclick="uiSkip(480)">+8時間</button></div>';
+ setHTML('actions',h);
+ let n='';
+ for(const k of Object.keys(NPC_DEF)){
+  const d=NPC_DEF[k],av=npcAvail(k)&&!S.asleep;
+  n+='<div class="npc"><b>'+d.name+'</b><span class="sub">'+d.role+'</span><span class="pill" id="npc_'+k+'"></span>'+(av?Object.keys(STYLES).map(s=>'<button style="padding:5px 8px;font-size:12px" onclick="uiTalk(\''+k+'\',\''+s+'\')">'+STYLES[s]+'</button>').join(''):'<span class="sub">（今は不在）</span>')+'</div>';
+ }
+ setHTML('npcPanel',n);
+}
+function renderNpcPills(){for(const k of Object.keys(NPC_DEF)){const e=$('npc_'+k);if(e)e.textContent='親密 '+Math.round(S.npc[k].aff)+' / 信頼 '+Math.round(S.npc[k].trust)}}
+function render(){
+ $('clock').textContent=fmt(S.min)+(S.asleep?' 💤':'');
+ $('emo').textContent=emotion();
+ const busy=S.min<S.busyUntil&&!S.asleep?'行動中: '+(ACT_JP[S.curAct]||'')+'（〜'+hh(S.busyUntil)+'）':(S.asleep?'睡眠: '+({l:'浅い眠り',d:'深い眠り',r:'レム睡眠'}[sleepStage(S.min-S.sleepStart)]):'待機中');
+ $('busy').textContent=busy+(S.speed===0&&S.auto?' ／ ▶で時間を進めると自律行動します':'');
+ setHTML('bodyBars',bar('体力',S.stamina,false)+bar('健康',S.health,false)+bar('空腹',S.hunger,true)+bar('水分',S.hydration,false)+bar('疲労',S.fatigue,true)+bar('睡眠圧',S.sleepPressure,true)+bar('ストレス',S.stress,true)+'<div class="row"><span>資金</span><span>¥'+Math.round(S.money).toLocaleString()+'</span></div>');
+ setHTML('hormBars',hbar('コルチゾール',S.cortisol,undefined,'#f4a261')+hbar('メラトニン',S.melatonin,undefined,'#9b5de5')+hbar('アドレナリン',S.adrenaline,undefined,'#e76f51')+hbar('ドーパミン',S.dopamine,undefined,'#2a9d8f')+hbar('セロトニン',S.serotonin,undefined,'#4cc9f0')+hbar('血糖',(S.glucose-50)/1.3,Math.round(S.glucose)+' mg/dL','#ffd166')+hbar('心拍',(S.hr-45)/1.2,Math.round(S.hr)+' bpm','#ff7eb6')+hbar('カフェイン',S.caffeine/3,Math.round(S.caffeine)+' mg','#c9a227'));
+ setHTML('mindBars',bar('気分',S.mood,false)+bar('集中力',S.focus,false)+bar('動機',S.motivation,false)+bar('不安',S.anxiety,true)+bar('覚醒度',S.arousal,false)+bar('孤独感',loneliness(),true));
+ const d=diagList();
+ setHTML('diag',d.length?d.map(x=>'<div style="font-size:12px;margin:5px 0">• '+x+'</div>').join(''):'<div style="font-size:12px;color:#2a9d8f">大きなリスクは検出されていません。</div>');
+ setHTML('goals',bar('仕事の進捗',S.work,false,Math.round(S.work)+'/100')+'<div class="sub" style="font-size:12px">達成した区切り: '+S.goalsDone+'　倒れた回数: '+S.collapses+'</div>');
+ setHTML('log',S.log.slice(0,70).map(l=>'<div class="'+l.c+'"><span class="sub">'+hh(l.m)+'</span> '+l.t+'</div>').join(''));
+ setHTML('memList',S.mem.slice(0,12).map(m=>'<div style="border-color:'+(m.v>0.15?'#2a9d8f':m.v<-0.15?'#e76f51':'#4a5a6a')+'"><span class="sub">'+fmt(m.m)+'</span> '+(m.v>0.15?'＋':m.v<-0.15?'－':'・')+' '+m.t+'</div>').join('')||'<div class="sub">まだ記憶はありません</div>');
+ setHTML('sleepList',S.sleepHist.slice(0,7).map(s=>'<div style="font-size:12px;margin:3px 0">'+fmt(s.m)+' 起床：'+(s.tot/60).toFixed(1)+'h（深 '+(s.d/60).toFixed(1)+' / REM '+(s.r/60).toFixed(1)+'）質 <b>'+s.q+'</b></div>').join('')||'<div class="sub" style="font-size:12px">睡眠記録はまだありません</div>');
+ renderActions();renderNpcPills();
+ for(let i=0;i<4;i++){const b=$('sp'+i);if(b)b.className=S.speed===i?'on':''}
+ const ab=$('autoBtn');if(ab){ab.className=S.auto?'on':'';ab.textContent='自律モード '+(S.auto?'ON':'OFF')}
+ drawBrain();drawChart();
+}
+function uiAct(id){doAction(id,false);render()}
+function uiTalk(k,s){talk(k,s,false);render()}
+function uiSkip(m){advance(m,false);render()}
+function uiWake(){if(S.asleep)wake(true);render()}
+function uiSkipWake(){let c=0;while(S.asleep&&c<200){advance(5,false);c++}render()}
+function uiSpeed(i){S.speed=i;render()}
+function uiAuto(){S.auto=!S.auto;lg('sys','自律モードを'+(S.auto?'ON':'OFF')+'にしました。'+(S.auto?'キャラクターが自分で行動を選びます。':''));render()}
+function uiSave(){save();render()}
+function uiLoad(){if(load()){lg('sys','ロードしました。')}else{lg('warn','セーブデータがありません。')}actKey='';render()}
+function uiReset(){if(typeof confirm==='function'&&!confirm('最初からやり直しますか？'))return;reset();actKey='';render()}
+const BI={};
+function inten(k,v){BI[k]=(BI[k]===undefined?v:BI[k]+(v-BI[k])*0.25);return BI[k]}
+function regionLevels(){
+ const L={};
+ const recentTalk=S.mem[0]&&S.mem[0].a==='talk'&&S.min-S.mem[0].m<60;
+ if(S.asleep){
+  const st=sleepStage(S.min-S.sleepStart);
+  if(st==='l')Object.assign(L,{pfc:.15,motor:.05,par:.12,occ:.15,tem:.3,amy:.15,hip:.5,thal:.3,rew:.2,cer:.1,stem:.3});
+  else if(st==='d')Object.assign(L,{pfc:.08,motor:.03,par:.06,occ:.05,tem:.15,amy:.08,hip:.85,thal:.15,rew:.1,cer:.05,stem:.25});
+  else Object.assign(L,{pfc:.35,motor:.1,par:.3,occ:.85,tem:.6,amy:.6,hip:.75,thal:.6,rew:.45,cer:.1,stem:.4});
+ }else{
+  Object.assign(L,{pfc:.1+S.focus/100*.85,motor:.2+S.exBoost/80+(S.curAct==='work'&&S.min<S.busyUntil?.2:0),par:.1+S.focus/100*.6,occ:.35,tem:.3+(recentTalk?.45:0),amy:clamp((S.anxiety*.6+S.stress*.4))/100,hip:.35+(S.curAct==='journal'?.3:0),thal:S.arousal/100,rew:S.dopamine/100,cer:.25+S.exBoost/90,stem:clamp((S.hr-45)/70,0,1)});
+ }
+ for(const k in L)L[k]=inten(k,clamp(L[k],0,1.2));
+ return L;
+}
+function drawBrain(){
+ const c=$('brain');if(!c||!c.getContext)return;const x=c.getContext('2d');if(!x)return;
+ const W=600,H=260;x.clearRect(0,0,W,H);
+ const L=regionLevels();
+ x.fillStyle='#0e161e';x.fillRect(0,0,W,H);
+ x.strokeStyle='#3b5368';x.lineWidth=2;x.fillStyle='#16222d';
+ x.beginPath();x.ellipse(290,115,215,98,0,0,Math.PI*2);x.fill();x.stroke();
+ x.beginPath();x.ellipse(440,200,62,30,0,0,Math.PI*2);x.fill();x.stroke();
+ x.beginPath();x.moveTo(340,205);x.lineTo(372,205);x.lineTo(380,252);x.lineTo(348,252);x.closePath();x.fill();x.stroke();
+ const R=[['pfc',150,100,52,'#4cc9f0','前頭前野'],['motor',255,55,36,'#7bd88f','運動野'],['par',355,60,40,'#ffd166','頭頂葉'],['occ',470,110,42,'#c77dff','後頭葉'],['tem',300,160,38,'#4895ef','側頭葉'],['amy',262,128,22,'#e76f51','扁桃体'],['hip',325,138,22,'#9b5de5','海馬'],['thal',293,105,20,'#ffd166','視床'],['rew',235,112,22,'#2a9d8f','報酬系'],['cer',440,200,34,'#f4a261','小脳'],['stem',362,232,18,'#ff7eb6','脳幹']];
+ for(const r of R){
+  const v=clamp(L[r[0]]||0,0,1.2),g=x.createRadialGradient(r[1],r[2],1,r[1],r[2],r[3]);
+  const a=Math.min(0.95,0.1+v*0.8);
+  g.addColorStop(0,r[4]);g.addColorStop(1,'rgba(0,0,0,0)');
+  x.globalAlpha=a;x.fillStyle=g;x.beginPath();x.arc(r[1],r[2],r[3],0,Math.PI*2);x.fill();x.globalAlpha=1;
+  x.fillStyle='#cfe3f2';x.font='11px sans-serif';x.fillText(r[5],r[1]-r[5].length*5.5,r[2]+r[3]*0.2+4);
+ }
+ x.fillStyle='#8fa3b5';x.font='11px sans-serif';x.fillText('前',20,20);x.fillText('後',565,20);
+}
+function drawEEG(t){
+ const c=$('eeg');if(!c||!c.getContext||!S)return;const x=c.getContext('2d');if(!x)return;
+ const W=600,H=90;x.clearRect(0,0,W,H);x.fillStyle='#0e161e';x.fillRect(0,0,W,H);
+ let bands;
+ if(S.asleep){const st=sleepStage(S.min-S.sleepStart);bands=st==='d'?[[2,1.0]]:st==='l'?[[6,0.5],[13,0.25]]:[[6,0.3],[18,0.3],[9,0.15]]}
+ else if(S.arousal<35||S.sleepPressure>75)bands=[[6,0.4],[10,0.4]];
+ else if(S.focus>55)bands=[[20,0.35],[10,0.25],[30,0.1]];
+ else bands=[[10,0.6],[18,0.15]];
+ x.strokeStyle='#4cc9f0';x.lineWidth=1.5;x.beginPath();
+ for(let i=0;i<=W;i+=2){const tt=t/1000+i/120;let y=0;for(const b of bands)y+=Math.sin(tt*b[0]*0.35*Math.PI*2/(b[0]>12?6:2.5)+b[0])*b[1];y=y*H*0.4+H/2+(Math.sin(tt*37)*2);if(i===0)x.moveTo(i,y);else x.lineTo(i,y)}
+ x.stroke();x.fillStyle='#8fa3b5';x.font='11px sans-serif';
+ x.fillText('脳波イメージ（'+(S.asleep?({l:'浅い眠り θ/紡錘波',d:'深い眠り δ波',r:'レム睡眠'}[sleepStage(S.min-S.sleepStart)]):(S.focus>55&&S.arousal>=35?'集中 β波':S.arousal<35?'まどろみ θ/α波':'安静 α波'))+'）',8,14);
+}
+function drawChart(){
+ const c=$('chart');if(!c||!c.getContext)return;const x=c.getContext('2d');if(!x)return;
+ const W=600,H=170;x.clearRect(0,0,W,H);x.fillStyle='#0e161e';x.fillRect(0,0,W,H);
+ x.strokeStyle='#22303d';x.lineWidth=1;for(let i=1;i<4;i++){x.beginPath();x.moveTo(0,i*H/4);x.lineTo(W,i*H/4);x.stroke()}
+ const ser=[['mood','#4cc9f0','気分'],['focus','#2a9d8f','集中'],['fatigue','#f4a261','疲労'],['sp','#9b5de5','睡眠圧'],['stress','#e76f51','ストレス']];
+ const hs=S.hist;if(hs.length<2){x.fillStyle='#8fa3b5';x.font='12px sans-serif';x.fillText('時間を進めるとグラフが表示されます',20,90);return}
+ ser.forEach((s,si)=>{x.strokeStyle=s[1];x.lineWidth=1.6;x.beginPath();hs.forEach((p,i)=>{const px=i/95*W,py=H-clamp(p[s[0]])/100*(H-10)-5;if(i===0)x.moveTo(px,py);else x.lineTo(px,py)});x.stroke();x.fillStyle=s[1];x.font='11px sans-serif';x.fillText(s[2],8+si*60,H-4)});
+}
+function loop(){
+ if(S.speed>0)advance(SPEEDS[S.speed]*0.25,true);
+ render();
+}
+function init(){
+ if(!load()){reset()}
+ S.speed=0;
+ render();
+ setInterval(loop,250);
+ setInterval(()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}},30000);
+ if(typeof requestAnimationFrame==='function'){const f=t=>{drawEEG(t);requestAnimationFrame(f)};requestAnimationFrame(f)}
+}
+init();
 </script></body></html>
