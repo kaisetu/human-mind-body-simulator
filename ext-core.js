@@ -3,6 +3,8 @@ function extReg(m){EXT.mods.push(m)}
 function extErr(m,e){EXT.errs++;if(EXT.errs<6&&typeof console!=='undefined')console.warn('ext:'+m.name,e)}
 function extEach(f){for(const m of EXT.mods){try{f(m)}catch(e){extErr(m,e)}}}
 function extDeep(d,t){for(const k in d){const v=d[k];if(t[k]===undefined||t[k]===null)t[k]=JSON.parse(JSON.stringify(v));else if(v&&typeof v==='object'&&!Array.isArray(v)&&typeof t[k]==='object')extDeep(v,t[k])}}
+/* 各拡張の panel(タブ名) が返す HTML を、そのタブの下に足す（画面は ext-ui.js の x…。ファイルを増やしても ext-ui.js は大きくならない） */
+function extPanels(t){let h='';extEach(m=>{if(m.panel)h+=m.panel(t)||''});return h}
 function ensureExt(s){for(const m of EXT.mods){if(!m.defaults)continue;if(!s[m.name])s[m.name]={};extDeep(m.defaults(),s[m.name])}return s}
 const EXT_TABS=[['sim','シミュレーション'],['physio','生理'],['mind','意識'],['brain','脳・神経'],['memory','記憶・習慣'],['world','環境'],['social','人間関係'],['data','データ']];
 function uiTab(id){EXT.tab=id;for(const t of EXT_TABS){const e=$('tab_'+t[0]);if(e)e.style.display=(t[0]===id&&id!=='sim')?'block':'none'}const m=$('mainSim');if(m)m.style.display=id==='sim'?'':'none';render()}

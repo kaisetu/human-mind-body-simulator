@@ -28,10 +28,11 @@ function csCycle(){
  const T=clamp(0.35+(100-S.focus)/120+(N.dmn-40)/200,0.15,1.2);
  const w=c.map(x=>Math.exp(x.s/(T*30))),tot=w.reduce((a,b)=>a+b,0);let r=rnd()*tot,win=c[0];
  for(let i=0;i<c.length;i++){r-=w[i];if(r<=0){win=c[i];break}}
+ const sc=c.map(x=>x.s).sort((a,b)=>b-a);C.conf=Math.round(sc.length>1?clamp(100*Math.pow(sc[1]/Math.max(sc[0],1),3)*Math.min(1,sc[0]/60)):0); /* 葛藤＝上位2つの候補が強く拮抗しているほど大きい（帯状回の葛藤監視、ext-regions.js） */
  C.cur={t:win.t,k:win.k,s:Math.round(win.s),v:win.v};
  for(const x of C.wm)x.st*=0.85;
  const ex=C.wm.find(x=>x.t===win.t);if(ex)ex.st=1;else C.wm.unshift({t:win.t,k:win.k,v:win.v,st:1});
- const cap=Math.round(clamp(4+(N.ach-50)/20+(S.focus-50)/50,3,7));
+ const cap=typeof attCapacity==='function'?attCapacity():4; /* 作業記憶の容量は約4項目（3〜5。Cowan 2001）。注意のモデルと同じ値を使う */
  C.wm=C.wm.filter(x=>x.st>0.2).sort((a,b)=>b.st-a.st).slice(0,cap);
  C.stream.unshift({m:S.min,t:win.t,k:win.k,s:Math.round(win.s),v:win.v});if(C.stream.length>60)C.stream.length=60;
  for(const k in C.attn)C.attn[k]*=0.9;C.attn[win.k]=(C.attn[win.k]||0)+10;
@@ -43,7 +44,7 @@ function csCycle(){
 function csDream(){const C=S.cs,pool=S.mem.slice(0,15),m=pool.length?pool[Math.floor(rnd()*pool.length)]:null,sr=CS_S[Math.floor(rnd()*CS_S.length)];
  const v=(m?m.v:0)*0.8-(S.anxiety>55?0.3:0);C.dreams.unshift({m:S.min,t:(m?'「'+m.t+'」と':'')+'「'+sr+'」が混ざった夢',v:v});if(C.dreams.length>12)C.dreams.length=12}
 function csLevel(){if(S.asleep){const s=sleepStage(S.min-S.sleepStart);return s==='d'?'深い睡眠（意識ほぼなし）':s==='r'?'レム睡眠（夢）':'浅い睡眠（夢の断片）'}if(S.cs.flow>60)return '没入（フロー）';const a=alertness();return a>70?'明晰':a>45?'通常':a>25?'眠気':'朦朧'}
-extReg({name:'cs',defaults(){return{wm:[],cur:null,stream:[],attn:{task:20,body:20,emo:20,mem:15,soc:10,wander:15},sb:{mood:60,fatigue:20,stress:25},acc:60,dreams:[],flow:0,flowMax:0,lastGW:0,lastDream:0,recalled:0,surp:0,disg:0,emo:{joy:0,trust:0,fear:0,surprise:0,sadness:0,disgust:0,anger:0,anticipation:0},dom:'平静'}},
+extReg({name:'cs',defaults(){return{wm:[],cur:null,stream:[],attn:{task:20,body:20,emo:20,mem:15,soc:10,wander:15},sb:{mood:60,fatigue:20,stress:25},acc:60,dreams:[],flow:0,flowMax:0,conf:0,lastGW:0,lastDream:0,recalled:0,surp:0,disg:0,emo:{joy:0,trust:0,fear:0,surprise:0,sadness:0,disgust:0,anger:0,anticipation:0},dom:'平静'}},
 step(dt){
  const C=S.cs,N=S.nm,aw=!S.asleep;
  C.surp*=Math.pow(0.9,dt/5);C.disg*=Math.pow(0.95,dt/5);
