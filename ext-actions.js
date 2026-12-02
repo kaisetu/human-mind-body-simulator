@@ -24,4 +24,5 @@ extReg({name:'ax',defaults(){return{}},init(){
   {id:'dreamer',t:'夢を3回覚えていた',f:()=>S.cs.recalled>=3},
   {id:'zen2',t:'瞑想の達人（10回）',f:()=>(S.counts.meditate||0)>=10},
   {id:'flow',t:'フロー状態に到達',f:()=>S.cs.flowMax>=90});
-}});
+},
+onAction(id,auto){if(typeof metaOnAction==='function')metaOnAction(id,auto)}});
