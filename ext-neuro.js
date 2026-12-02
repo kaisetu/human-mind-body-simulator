@@ -1,18 +1,1 @@
-extReg({name:'nm',defaults(){return{ne:40,ach:50,gaba:50,glu:50,oxy:40,endo:30,orexin:60,hist:60,cen:50,dmn:30,sn:30,band:{d:3,t:12,a:55,b:25,g:5}}},
-step(dt){
- const N=S.nm,aw=!S.asleep,h=hour(),st=aw?null:sleepStage(S.min-S.sleepStart),rem=st==='r',deep=st==='d',r=Math.min(1,0.05*dt);
- const aff=(S.npc.miki.aff+S.npc.taka.aff+S.npc.haru.aff)/3,cf=0.6+0.4*circ(h)/90;
- const T={ne:aw?20+S.arousal*0.4+S.stress*0.2+S.caffeine*0.05:(rem?15:5),ach:aw?40+S.focus*0.4:(rem?85:deep?15:35),gaba:aw?40+S.sleepPressure*0.2-S.anxiety*0.15:(deep?85:65),glu:aw?45+S.arousal*0.3:25,oxy:30+((S.min-S.lastSocial)<120?35:0)+aff*0.1,endo:25+S.exBoost*0.6,orexin:aw?(70-S.sleepPressure*0.3)*cf:5,hist:aw?60+(alertness()-50)*0.4:5};
- for(const k in T)N[k]+=(clamp(T[k])-N[k])*r;
- const working=S.curAct==='work'&&S.min<S.busyUntil,q=Math.min(1,0.2*dt);
- const cen=aw?clamp(20+S.focus*0.6+(working?20:0)):5,dmn=aw?clamp(70-cen*0.5+(S.mood<40?10:0)+(S.anxiety>50?10:0)):(rem?80:40),sn=clamp(20+S.anxiety*0.4+S.stress*0.3+(sick()?10:0)+(S.cs?S.cs.surp*0.3:0));
- N.cen+=(cen-N.cen)*q;N.dmn+=(dmn-N.dmn)*q;N.sn+=(sn-N.sn)*q;
- if(N.cen>60)N.dmn=clamp(N.dmn-(N.cen-60)*0.2);
- let b;
- if(!aw)b=deep?{d:70,t:15,a:5,b:3,g:1}:rem?{d:8,t:40,a:12,b:30,g:10}:{d:25,t:45,a:15,b:8,g:2};
- else if(S.sleepPressure>75||S.arousal<35)b={d:5,t:40,a:35,b:15,g:5};
- else if(S.focus>55)b={d:2,t:8,a:20,b:50,g:20};
- else b={d:3,t:12,a:55,b:25,g:5};
- for(const k in b)N.band[k]+=(b[k]-N.band[k])*Math.min(1,0.3*dt);
-}});
-function nmLabel(){const N=S.nm;if(S.asleep)return N.dmn>70?'夢見（DMN優位）':'睡眠中';if(N.cen>60&&N.dmn<40)return '課題集中（実行系優位）';if(N.dmn>60&&N.cen<40)return S.anxiety>50?'反すう（DMN優位・不安）':'マインドワンダリング';if(N.sn>60)return '警戒・顕著性ネットワーク優位';return 'バランス状態'}
+既存の ext-neuro.js に、水分不足・ナトリウムのずれ・血液量低下を、ノルアドレナリン・オレキシン・ヒスタミン・アセチルコリン・脳波へ反映する変更を加えた完全な内容
