@@ -50,7 +50,7 @@ function render(){
  setHTML('daysList',S.days.slice(0,7).map(x=>'<div style="font-size:12px;margin:3px 0">Day '+x.d+'：気分 '+x.mood+' ／ 睡眠の質 '+(x.sq===null?'-':x.sq)+' ／ ¥'+x.money.toLocaleString()+'</div>').join('')||'<div class="sub" style="font-size:12px">日が変わるとここに記録されます</div>');
  setHTML('log',S.log.slice(0,70).map(l=>'<div class="'+l.c+'"><span class="sub">'+hh(l.m)+'</span> '+l.t+'</div>').join(''));
  setHTML('memList',S.mem.slice(0,12).map(m=>'<div style="border-color:'+(m.v>0.15?'#2a9d8f':m.v<-0.15?'#e76f51':'#4a5a6a')+'"><span class="sub">'+fmt(m.m)+'</span> '+(m.v>0.15?'＋':m.v<-0.15?'－':'・')+' '+m.t+'</div>').join('')||'<div class="sub">まだ記憶はありません</div>');
- setHTML('sleepList',S.sleepHist.slice(0,7).map(s=>'<div style="font-size:12px;margin:3px 0">'+fmt(s.m)+' 起床：'+(s.tot/60).toFixed(1)+'h（深 '+(s.d/60).toFixed(1)+' / REM '+(s.r/60).toFixed(1)+'）質 <b>'+s.q+'</b></div>').join('')||'<div class="sub" style="font-size:12px">睡眠記録はまだありません</div>');
+ setHTML('sleepList',S.sleepHist.slice(0,7).map(s=>'<div style="font-size:12px;margin:3px 0">'+fmt(s.m)+' 起床：'+(s.tot/60).toFixed(1)+'h（深 '+(s.d/60).toFixed(1)+' / REM '+(s.r/60).toFixed(1)+'）質 <b>'+s.q+'</b>'+(s.e?' 効率 '+s.e+'%':'')+'</div>').join('')||'<div class="sub" style="font-size:12px">睡眠記録はまだありません</div>');
  renderActions();renderTraits();renderNpcPills();
  for(let i=0;i<4;i++){const b=$('sp'+i);if(b)b.className=S.speed===i?'on':''}
  for(const k of ['easy','normal','hard']){const b=$('df_'+k);if(b)b.className=S.diff===k?'on':''}

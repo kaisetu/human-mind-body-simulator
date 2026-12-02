@@ -25,6 +25,7 @@ function newState(){return{
  dayAcc:{m:0,n:0},days:[],ach:{}
 }}
 const Dm=()=>DIFF[S.diff]||1.3;
+const stFloor=()=>6+(Dm()-1)*10; /* 背景ストレス：睡眠や行動で下げられる下限（簡略化。ストレスは0にならない） */
 const hour=()=>(S.min%DAY)/60;
 const dayNo=()=>Math.floor(S.min/DAY)+1;
 const dow=()=>(dayNo()-1)%7;
@@ -51,10 +52,17 @@ function emotion(){
  if(S.mood>62)return '穏やか・満足';
  return '平静';
 }
+/* 睡眠の二過程モデル（簡略化）：S=睡眠圧（上昇の時定数 18.2h・減衰 4.2h）、C=概日リズム。Daan, Beersma & Borbély 1984 の値。
+   S の上限 1 を 125 とし 0〜100 に収める。眠くなる閾値 H（中心 0.60）・起きる閾値 L（中心 0.17）は C で上下する（振幅 0.10） */
+const SL_UP=1092,SL_DN=252;
+const slC=h=>(circ(h)-50)/40,slL=h=>21+12.5*slC(h),slH=h=>75+12.5*slC(h);
+/* 睡眠段階（l=浅い・d=深い・r=レム）：約95分の周期。深い睡眠は入眠時の S が高いほど長く、夜の後半ほど短い（SWA は指数的に減る）。
+   レムは周期ごとに長くなり、体内時計が朝に近いほど長い（深部体温の最低の少し後が最大） */
 function sleepStage(el){
- const k=Math.floor(el/90),p=el%90;
- const remLen=Math.min(35,15+6*k),deepLen=Math.max(0,40-12*k),remStart=90-remLen;
- if(p<15)return 'l';if(p<15+deepLen)return 'd';if(p<remStart)return 'l';return 'r';
+ if(S.napUntil!=null)return 'l';
+ const L=S.sl||{s0:70,dm:1,rm:1},k=Math.floor(el/95),p=el%95,hk=((S.sleepStart%DAY)/60+(k+0.5)*95/60)%24;
+ const deep=clamp(36*L.s0/80*Math.pow(0.69,k)*L.dm-2,0,45),rem=Math.min(48,(8+7*k)*(1+0.25*Math.cos(2*Math.PI*(hk-6)/24))*L.rm);
+ if(p<18)return 'l';if(p<18+deep)return 'd';if(p<95-rem)return 'l';return 'r';
 }
 function startSleep(nap,why){
  S.asleep=true;S.sleepStart=S.min;S.sleepAcc={l:0,d:0,r:0};S.napUntil=nap?S.min+30:null;S.busyUntil=S.min;
@@ -64,8 +72,10 @@ function wake(forced){
  const a=S.sleepAcc,tot=a.l+a.d+a.r;
  S.asleep=false;S.cortisol=clamp(S.cortisol+15);
  if(S.napUntil===null&&tot>=120){
-  const q=clamp(Math.min(1,tot/450)*50+Math.min(1,a.d/80)*25+Math.min(1,a.r/90)*25);
-  S.sleepHist.unshift({m:S.min,tot:tot,d:a.d,r:a.r,q:Math.round(q)});if(S.sleepHist.length>14)S.sleepHist.length=14;
+  /* 質＝長さ（4〜8.5時間で 0→満点）40＋深い睡眠が約20%に近いほど 20＋レムが約24%に近いほど 20＋睡眠効率 20（睡眠の乱れは ext-sleep.js） */
+  const n3=a.d/tot*100,rp=a.r/tot*100,ef=S.sl?S.sl.eff:0.95;
+  const q=clamp(40*clamp((tot-240)/270,0,1)+20*(1-Math.min(1,Math.abs(n3-20)/20))+20*(1-Math.min(1,Math.abs(rp-24)/24))+20*clamp((ef-0.7)/0.25,0,1));
+  S.sleepHist.unshift({m:S.min,tot:tot,d:a.d,r:a.r,q:Math.round(q),e:Math.round(ef*100),b:S.sleepStart});if(S.sleepHist.length>14)S.sleepHist.length=14;
   S.mood=clamp(S.mood+(q-60)*0.15);S.focus=clamp(S.focus-8);
   lg('body','起床。睡眠 '+(tot/60).toFixed(1)+'時間／深い '+(a.d/60).toFixed(1)+'h／REM '+(a.r/60).toFixed(1)+'h／質 '+Math.round(q));
   remember('sleep','睡眠の質 '+Math.round(q),(q-60)/60);

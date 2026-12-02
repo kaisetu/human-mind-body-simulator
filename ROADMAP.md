@@ -15,60 +15,47 @@
 - PR #3（マージ済み）により、GitHub Actions の Playwright 検査を導入した。
 - GitHub Actions が、push のたびに 14日分の自動実行、全タブ表示、コンソールエラー、現在のセーブと古いセーブの読み込み、外部通信がないことを確認する。
 - ファイル読み取りは、各機能追加・改善の作業内で必要な範囲で行う。
+- ext-snn.js を `ext-snn-core.js`（本体）と `ext-snn.js`（画面）に分割した。（ChatGPT、#5）
+- 注意と作業記憶（容量・注意転換コスト・割り込みによる性能低下）を `ext-attention.js` に追加した。（ChatGPT、#4）
+- 睡眠と概日リズム（旧6）：二過程モデル（睡眠圧 S・体内時計 C・閾値 H/L）、周期と割合を出典に合わせた睡眠段階、睡眠の乱れ、睡眠の質の式、画面の「睡眠の調節」を入れた（`engine.js`・`ext-sleep.js`。出典は SOURCES.md）。残り：年齢・個人差（朝型・夜型）、レムと感情記憶の処理。（Claude、2026-12-02）
 
 ## 次にやること
-1. ext-snn.js を 10KB 以下の複数ファイルへ分割する。
-   - 対象：ext-snn.js、index.html、必要なら新規ファイル 2〜3 個。
-   - 内容：スパイキング・ニューラルネットワークの本体、可視化、学習・接続管理を分ける。
-   - 出典：W. Gerstner, W. M. Kistler, R. Naud, L. Paninski, *Neuronal Dynamics* (2014)；W. Maass, “Networks of spiking neurons” (1997)。
-
-2. 脳領域モデルを役割別に整理し、前頭前野・帯状回・扁桃体・海馬・視床の模擬役割を追加する。
+1. 脳領域モデルを役割別に整理し、前頭前野・帯状回・扁桃体・海馬・視床の模擬役割を追加する。
    - 対象：ext-neuro.js、ext-conscious.js、ext-ui.js、必要なら新規ファイル。
    - 内容：各領域の活動・接続・役割を模擬し、脳活動マップへ反映する。
    - 出典：E. R. Kandel et al., *Principles of Neural Science* (2021)。
 
-3. 注意と作業記憶を追加し、複数の情報が競合するときの選択と保持を模擬する。
-   - 対象：ext-conscious.js、ext-neuro.js、ext-actions.js、ui.js。
-   - 内容：注意の容量、作業記憶、注意転換、割り込みによる性能低下を追加する。
-   - 出典：S. Dehaene, J.-P. Changeux, “Experimental and theoretical approaches to conscious processing” (2011)；A. Baddeley, “Working memory” (2012)。
-
-4. 意識の状態を、覚醒・注意・自己モデル・報告可能性に分けて評価できるようにする。
+2. 意識の状態を、覚醒・注意・自己モデル・報告可能性に分けて評価できるようにする。
    - 対象：ext-conscious.js、ext-neuro.js、ext-data.js、ext-ui.js。
    - 内容：意識レベルを単一値ではなく複数指標で表し、状態診断とログに反映する。
    - 出典：S. Dehaene, J.-P. Changeux (2011)；A. K. Seth, *Being You* (2021)。
 
-5. 報酬予測誤差と恐怖条件づけを追加し、行動選択・感情・記憶をつなげる。
+3. 報酬予測誤差と恐怖条件づけを追加し、行動選択・感情・記憶をつなげる。
    - 対象：ext-actions.js、ext-memory.js、ext-neuro.js、ext-conscious.js。
    - 内容：予測と結果の差から学習し、恐怖・安心・報酬の記憶を形成する。
    - 出典：W. Schultz, P. Dayan, P. R. Montague, “A neural substrate of prediction and reward” (1997)；J. E. LeDoux, *The Emotional Brain* (1996)。
 
-6. 睡眠と概日リズムを詳しくし、REM・深い睡眠・睡眠圧・記憶固定の関係を強化する。
-   - 対象：engine-sim.js、ext-physio.js、ext-memory.js、ext-ui.js。
-   - 内容：睡眠段階、睡眠圧、概日リズム、記憶の安定化を連動させる。
-   - 出典：A. A. Borbély, “A two process model of sleep regulation” (1982)；M. P. Walker, *Why We Sleep* (2017)。
-
-7. 自己モデルとメタ認識を追加し、自分の状態や判断の確からしさを評価できるようにする。
+4. 自己モデルとメタ認識を追加し、自分の状態や判断の確からしさを評価できるようにする。
    - 対象：ext-conscious.js、ext-memory.js、ext-actions.js、ext-ui.js。
    - 内容：自己状態の推定、自信、誤りの検出、内省ログを追加する。
    - 出典：S. M. Fleming, N. D. Lau, “How to measure metacognition” (2014)。
 
-8. 予測と世界モデルを追加し、身体状態・外界・他者の予測誤差を意識や感情へ反映する。
+5. 予測と世界モデルを追加し、身体状態・外界・他者の予測誤差を意識や感情へ反映する。
    - 対象：ext-world.js、ext-conscious.js、ext-neuro.js、ext-actions.js。
    - 内容：予測、予測誤差、驚き、学習、注意の優先度を追加する。
    - 出典：K. Friston, “The free-energy principle: a unified brain theory?” (2010)。
 
-9. 社会的意識を強化し、他者の意図・感情・信頼を推定して行動へ反映する。
+6. 社会的意識を強化し、他者の意図・感情・信頼を推定して行動へ反映する。
    - 対象：ext-social.js、ext-conscious.js、ext-memory.js、engine-dialogue.js。
    - 内容：心の理論、共感、信頼、社会的評価、会話による関係変化を追加する。
    - 出典：C. D. Frith, U. Frith, “The social brain” (2007)。
 
-10. 意識へのアクセスを検証する課題を追加し、注意競合・気づき・報告の遅れを模擬する。
+7. 意識へのアクセスを検証する課題を追加し、注意競合・気づき・報告の遅れを模擬する。
    - 対象：ext-conscious.js、ext-actions.js、ext-data.js、ext-ui.js。
    - 内容：気づいた内容、報告できた内容、注意競合、気づきの遅れを記録・可視化する。
    - 出典：S. Dehaene, J.-P. Changeux (2011)；B. J. Baars, *A Cognitive Theory of Consciousness* (1988)。
 
 ## わかっている問題
-- README.md が空で、利用者向けの説明がない。
-- 各模擬数値の出典が、実装とともに ROADMAP へ記録される必要がある。
-- ext-snn.js は 9,863 バイトで、10KB の上限に近いため、最初に分割する。
+- 各模擬数値の出典は SOURCES.md に書く（睡眠・バランスは記入済み。それまでのモデルは未整理）。
+- ext-ui.js は 9.4KB で上限に近い。新しい画面は別ファイルの関数にして `typeof …==='function'` で呼ぶ（`attentionPanelHTML`・`slPanelHTML` の形）。
 - 意識の再現は模擬であり、実際の意識や脳機能を完全に再現するものではない。
