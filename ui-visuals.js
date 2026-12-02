@@ -11,6 +11,7 @@ function regionLevels(){
  }else{
   Object.assign(L,{pfc:.1+S.focus/100*.85,motor:.2+S.exBoost/80+(S.curAct==='work'&&S.min<S.busyUntil?.2:0),par:.1+S.focus/100*.6,occ:.35,tem:.3+(recentTalk?.45:0),amy:clamp((S.anxiety*.6+S.stress*.4))/100,hip:.35+(S.curAct==='journal'?.3:0),thal:S.arousal/100,rew:S.dopamine/100,cer:.25+S.exBoost/90,stem:clamp((S.hr-45)/70,0,1)});
  }
+ if(typeof rgAdjust==='function')rgAdjust(L); /* 帯状回・扁桃体の調節・脳シミュの発火率（ext-regions.js） */
  for(const k in L)L[k]=inten(k,clamp(L[k],0,1.2));
  return L;
 }
@@ -23,7 +24,7 @@ function drawBrain(){
  x.beginPath();x.ellipse(290,115,215,98,0,0,Math.PI*2);x.fill();x.stroke();
  x.beginPath();x.ellipse(440,200,62,30,0,0,Math.PI*2);x.fill();x.stroke();
  x.beginPath();x.moveTo(340,205);x.lineTo(372,205);x.lineTo(380,252);x.lineTo(348,252);x.closePath();x.fill();x.stroke();
- const R=[['pfc',150,100,52,'#4cc9f0','前頭前野'],['motor',255,55,36,'#7bd88f','運動野'],['par',355,60,40,'#ffd166','頭頂葉'],['occ',470,110,42,'#c77dff','後頭葉'],['tem',300,160,38,'#4895ef','側頭葉'],['amy',262,128,22,'#e76f51','扁桃体'],['hip',325,138,22,'#9b5de5','海馬'],['thal',293,105,20,'#ffd166','視床'],['rew',235,112,22,'#2a9d8f','報酬系'],['cer',440,200,34,'#f4a261','小脳'],['stem',362,232,18,'#ff7eb6','脳幹']];
+ const R=[['pfc',150,100,52,'#4cc9f0','前頭前野'],['motor',255,55,36,'#7bd88f','運動野'],['par',355,60,40,'#ffd166','頭頂葉'],['occ',470,110,42,'#c77dff','後頭葉'],['tem',300,160,38,'#4895ef','側頭葉'],['amy',262,128,22,'#e76f51','扁桃体'],['hip',325,138,22,'#9b5de5','海馬'],['thal',293,105,20,'#ffd166','視床'],['acc',205,76,19,'#f9c74f','帯状回'],['rew',235,112,22,'#2a9d8f','報酬系'],['cer',440,200,34,'#f4a261','小脳'],['stem',362,232,18,'#ff7eb6','脳幹']];
  for(const r of R){
   const v=clamp(L[r[0]]||0,0,1.2),g=x.createRadialGradient(r[1],r[2],1,r[1],r[2],r[3]);
   const a=Math.min(0.95,0.1+v*0.8);

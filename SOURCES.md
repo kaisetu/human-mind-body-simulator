@@ -25,6 +25,24 @@
 | 快楽順応（同じ行動をくり返すと効果が小さくなる） | Frederick & Loewenstein (1999) "Hedonic adaptation", Well-Being: The Foundations of Hedonic Psychology, pp.302-329 | 考え方のみ（係数はゲーム用） |
 | 背景ストレスの下限 | — | ゲーム用 |
 
+## 脳領域・意識の指標（2026-12-02 追加）
+
+| 要素 | 出典 | 状態 |
+|---|---|---|
+| 作業記憶の容量は約4項目（3〜5） | Cowan (2001) Behav Brain Sci 24:87-114 | 確認済み（要旨：3〜5項目、平均約4） |
+| 意識は覚醒と気づきの2成分 | Laureys (2005) Trends Cogn Sci 9(12) | 確認済み |
+| 意識を多次元で捉える | Bayne, Hohwy & Owen (2016) Trends Cogn Sci 20:405-413 | 確認済み（要旨） |
+| 報告できる内容は、全体で共有される「点火」で決まる | Dehaene & Changeux (2011) Neuron 70:200-227 | 確認済み |
+| 前頭前野・帯状回が扁桃体の反応を調節する | Ochsner & Gross (2005) Trends Cogn Sci 9:242-249 | 確認済み |
+| 睡眠不足で扁桃体の反応が60%以上強まる | Yoo et al. (2007) Curr Biol 17:R877-R878 | 報道発表のみで確認（論文本体は未確認）。係数はゲーム用 |
+| 帯状回は葛藤の発生に反応する | Botvinick et al. (2001) Psychol Rev 108:624-652 | 確認済み（要旨） |
+| 扁桃体は感情の強い記憶の獲得と保持にかかわる | McGaugh (2004) Annu Rev Neurosci 27:1-28 | 確認済み（要旨） |
+| 扁桃体は恐怖条件づけに必須 | LeDoux (2000) Annu Rev Neurosci 23:155-184 | 確認済み |
+| 徐波睡眠中に海馬依存の記憶が再活性化される | Diekelmann & Born (2010) Nat Rev Neurosci 11:114-126 | 確認済み（レムと感情記憶の主張は未確認のため使っていない） |
+| 覚醒系は視床と大脳皮質を活性化し、視床下部のスイッチが睡眠中に止める | Saper, Scammell & Lu (2005) Nature 437:1257-1263 | 確認済み（要旨） |
+| ドーパミン神経は予測誤差を表す | Schultz, Dayan & Montague (1997) Science 275:1593-1599 | 確認済み |
+| 4指標の式・睡眠中の目安値・領域の活動の式・SNN を3割混ぜること | — | ゲーム用（簡略化したモデル） |
+
 ## 注意・作業記憶（ChatGPT、2026-12-02）
 
 ROADMAP の出典：Dehaene & Changeux (2011) Neuron 70:200-227、Baddeley (2012) "Working memory"。画面は「試験モデル」。数値の確認は未了。

@@ -20,6 +20,7 @@ function slPanelHTML(){
  return xpanel('睡眠の調節（二過程モデル）',cards+nx+last+note);
 }
 extReg({name:'sl',defaults(){return{s0:70,dm:1,rm:1,eff:0.95}},
+panel(t){return t==='physio'?slPanelHTML():''},
 /* 入眠時の睡眠圧 s0 を覚え、睡眠の乱れ（深い睡眠・レムの量 dm・rm、睡眠効率 eff）を決める。カフェイン 400mg は就寝6時間前でも睡眠を1時間以上減らした（Drake 2013） */
 onSleep(nap){
  const L=S.sl;L.s0=S.sleepPressure;if(nap)return;
