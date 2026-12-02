@@ -23,22 +23,27 @@
 - 報酬予測誤差と恐怖条件づけ（旧1）：行動×時間帯の期待を予測誤差で更新（ドーパミンの増減・驚き・自律モードの選択へ反映）、恐怖条件づけと消去（自発的回復・再燃・避けると薄れない）、記憶・習慣タブの画面を入れた（`ext-learn.js`。出典は SOURCES.md）。残り：恐怖の般化（似た行動・人への広がり）、時間割引、驚きによる記憶の強まり。（Claude、2026-12-02）
 
 ## 次にやること
-1. 自己モデルとメタ認識を追加し、自分の状態や判断の確からしさを評価できるようにする。
+1. ext-ui.js を 10KB 以下の複数ファイルへ分割する。
+   - 対象：ext-ui.js、index.html、必要なら新規ファイル。
+   - 内容：共通UI部品、タブ別の描画、データ・統計表示などを分ける。
+   - 注意：既存の関数名と読み込み順を壊さない。新しい画面は別ファイルの関数にする。
+
+2. 自己モデルとメタ認識を追加し、自分の状態や判断の確からしさを評価できるようにする。
    - 対象：ext-conscious.js、ext-memory.js、ext-actions.js、ext-ui.js。
    - 内容：自己状態の推定、自信、誤りの検出、内省ログを追加する。
    - 出典：S. M. Fleming, N. D. Lau, “How to measure metacognition” (2014)。
 
-2. 予測と世界モデルを追加し、身体状態・外界・他者の予測誤差を意識や感情へ反映する。
+3. 予測と世界モデルを追加し、身体状態・外界・他者の予測誤差を意識や感情へ反映する。
    - 対象：ext-world.js、ext-conscious.js、ext-neuro.js、ext-actions.js。
    - 内容：予測、予測誤差、驚き、学習、注意の優先度を追加する。
    - 出典：K. Friston, “The free-energy principle: a unified brain theory?” (2010)。
 
-3. 社会的意識を強化し、他者の意図・感情・信頼を推定して行動へ反映する。
+4. 社会的意識を強化し、他者の意図・感情・信頼を推定して行動へ反映する。
    - 対象：ext-social.js、ext-conscious.js、ext-memory.js、engine-dialogue.js。
    - 内容：心の理論、共感、信頼、社会的評価、会話による関係変化を追加する。
    - 出典：C. D. Frith, U. Frith, “The social brain” (2007)。
 
-4. 意識へのアクセスを検証する課題を追加し、注意競合・気づき・報告の遅れを模擬する。
+5. 意識へのアクセスを検証する課題を追加し、注意競合・気づき・報告の遅れを模擬する。
    - 対象：ext-conscious.js、ext-actions.js、ext-data.js、ext-ui.js。
    - 内容：気づいた内容、報告できた内容、注意競合、気づきの遅れを記録・可視化する。
    - 出典：S. Dehaene, J.-P. Changeux (2011)；B. J. Baars, *A Cognitive Theory of Consciousness* (1988)。
