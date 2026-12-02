@@ -28,7 +28,7 @@ function xMemory(){
  const ep=eps.map(e=>'<div class="li"><span class="sub">'+fmt(e.m)+'</span> '+(e.v>0.15?'＋':e.v<-0.15?'－':'・')+' '+e.t+'<div class="bar"><i style="width:'+Math.round(e.s*100)+'%;background:'+(e.v<0?'#e76f51':'#2a9d8f')+'"></i></div></div>').join('')||'<div class="sub">まだ記憶がありません</div>';
  const sk=hbar('仕事',M.skill.work,Math.round(M.skill.work),'#4cc9f0')+hbar('社交',M.skill.social,Math.round(M.skill.social),'#ff7eb6')+hbar('料理',M.skill.cook,Math.round(M.skill.cook),'#f4a261')+hbar('体力づくり',M.skill.fit,Math.round(M.skill.fit),'#2a9d8f')+hbar('心の整え方',M.skill.mind,Math.round(M.skill.mind),'#9b5de5');
  const hb=Object.keys(M.habit).map(k=>[k,M.habit[k]]).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>{const p=x[0].split('@');return '<div class="li">'+(ACT_JP[p[0]]||p[0])+'（'+p[1]+'）'+hbar('',x[1],Math.round(x[1]),'#4cc9f0')+'</div>'}).join('')||'<div class="sub">同じ時間帯に同じ行動を繰り返すと習慣になります</div>';
- setHTML('tab_memory','<div class="cols">'+xpanel('エピソード記憶（強い順）',ep+'<div class="li sub">想起 '+M.nRec+' 回／深い睡眠での定着 '+M.cons.toFixed(1)+' 時間</div>')+'<div>'+xpanel('スキル',sk)+'</div>'+xpanel('習慣（時間帯×行動）',hb)+'</div>');
+ setHTML('tab_memory','<div class="cols">'+xpanel('エピソード記憶（強い順）',ep+'<div class="li sub">想起 '+M.nRec+' 回／深い睡眠での定着 '+M.cons.toFixed(1)+' 時間</div>')+'<div>'+xpanel('スキル',sk)+'</div>'+xpanel('習慣（時間帯×行動）',hb)+'</div>'+extPanels('memory'));
 }
 function xWorld(){
  const W=S.wd,dn=dayNo(),nx=Object.keys(WD_CAL).map(Number).filter(d=>d>=dn).slice(0,3).map(d=>'<div class="li">Day '+d+'（'+wdDate(d)+'）：'+WD_CAL[d]+'</div>').join('');

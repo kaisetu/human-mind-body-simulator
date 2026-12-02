@@ -20,29 +20,25 @@
 - 睡眠と概日リズム（旧6）：二過程モデル（睡眠圧 S・体内時計 C・閾値 H/L）、周期と割合を出典に合わせた睡眠段階、睡眠の乱れ、睡眠の質の式、画面の「睡眠の調節」を入れた（`engine.js`・`ext-sleep.js`。出典は SOURCES.md）。残り：年齢・個人差（朝型・夜型）、レムと感情記憶の処理。（Claude、2026-12-02）
 - 脳領域モデル（旧2）：前部帯状回を追加し、前頭前野・帯状回・扁桃体・海馬・視床・報酬系の役割と結びつきを脳・神経タブに表示。前頭前野→扁桃体の調節、睡眠不足での反応性の上昇、扁桃体による記憶の定着、脳シミュの発火率を脳活動マップへ3割混ぜることを入れた（`ext-regions.js`・`ext-regions-ui.js`）。残り：海馬の記憶の再活性化の細かいモデル、領域間の結合の可視化。（Claude、2026-12-02）
 - 意識の状態の多指標化（旧4）：覚醒・注意・自己モデル・報告可能性と総合を意識タブに表示し、状態診断に反映した。残り：ログ・データタブへの記録、実際の摂動テストの結果との結びつけ。（Claude、2026-12-02）
+- 報酬予測誤差と恐怖条件づけ（旧1）：行動×時間帯の期待を予測誤差で更新（ドーパミンの増減・驚き・自律モードの選択へ反映）、恐怖条件づけと消去（自発的回復・再燃・避けると薄れない）、記憶・習慣タブの画面を入れた（`ext-learn.js`。出典は SOURCES.md）。残り：恐怖の般化（似た行動・人への広がり）、時間割引、驚きによる記憶の強まり。（Claude、2026-12-02）
 
 ## 次にやること
-1. 報酬予測誤差と恐怖条件づけを追加し、行動選択・感情・記憶をつなげる。
-   - 対象：ext-actions.js、ext-memory.js、ext-neuro.js、ext-conscious.js。
-   - 内容：予測と結果の差から学習し、恐怖・安心・報酬の記憶を形成する。
-   - 出典：W. Schultz, P. Dayan, P. R. Montague, “A neural substrate of prediction and reward” (1997)；J. E. LeDoux, *The Emotional Brain* (1996)。
-
-2. 自己モデルとメタ認識を追加し、自分の状態や判断の確からしさを評価できるようにする。
+1. 自己モデルとメタ認識を追加し、自分の状態や判断の確からしさを評価できるようにする。
    - 対象：ext-conscious.js、ext-memory.js、ext-actions.js、ext-ui.js。
    - 内容：自己状態の推定、自信、誤りの検出、内省ログを追加する。
    - 出典：S. M. Fleming, N. D. Lau, “How to measure metacognition” (2014)。
 
-3. 予測と世界モデルを追加し、身体状態・外界・他者の予測誤差を意識や感情へ反映する。
+2. 予測と世界モデルを追加し、身体状態・外界・他者の予測誤差を意識や感情へ反映する。
    - 対象：ext-world.js、ext-conscious.js、ext-neuro.js、ext-actions.js。
    - 内容：予測、予測誤差、驚き、学習、注意の優先度を追加する。
    - 出典：K. Friston, “The free-energy principle: a unified brain theory?” (2010)。
 
-4. 社会的意識を強化し、他者の意図・感情・信頼を推定して行動へ反映する。
+3. 社会的意識を強化し、他者の意図・感情・信頼を推定して行動へ反映する。
    - 対象：ext-social.js、ext-conscious.js、ext-memory.js、engine-dialogue.js。
    - 内容：心の理論、共感、信頼、社会的評価、会話による関係変化を追加する。
    - 出典：C. D. Frith, U. Frith, “The social brain” (2007)。
 
-5. 意識へのアクセスを検証する課題を追加し、注意競合・気づき・報告の遅れを模擬する。
+4. 意識へのアクセスを検証する課題を追加し、注意競合・気づき・報告の遅れを模擬する。
    - 対象：ext-conscious.js、ext-actions.js、ext-data.js、ext-ui.js。
    - 内容：気づいた内容、報告できた内容、注意競合、気づきの遅れを記録・可視化する。
    - 出典：S. Dehaene, J.-P. Changeux (2011)；B. J. Baars, *A Cognitive Theory of Consciousness* (1988)。
