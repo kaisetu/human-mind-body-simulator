@@ -1,3 +1,4 @@
+const isNight=h=>h>=(weekend()?23.5:22.5)||h<4;
 const ACT={
  work:{n:'仕事に集中',dur:60,ok:()=>!S.asleep&&S.focus>=15,
   do(){const att=typeof attentionWorkFactor==='function'?attentionWorkFactor():1;const q=clamp((S.focus*0.6+S.motivation*0.3-S.fatigue*0.2)/100*att,0,1);const p=25*q;S.work+=p;S.fatigue=clamp(S.fatigue+6);S.stress=clamp(S.stress+5);S.hunger=clamp(S.hunger+3);S.hydration=clamp(S.hydration-3);S.motivation=clamp(S.motivation+q*2-1);S.mood=clamp(S.mood+(q-0.4)*4);S.arousal=clamp(S.arousal+5);
@@ -9,10 +10,10 @@ const ACT={
   sc(){return[S.fatigue*0.5+S.stress*0.35-25+(sick()?15:0),'疲れとストレスが溜まっているから']}},
  nap:{n:'仮眠する',dur:30,ok:()=>!S.asleep,
   do(){startSleep(true,'短い仮眠')},
-  sc(){const h=hour();return((h>=12&&h<17&&S.sleepPressure>55)||(sick()&&S.sleepPressure>35))?[S.sleepPressure*0.8-30,'眠気があり、体を休めたいから']:[-99,'']}},
+  sc(){const h=hour();return(!isNight(h)&&((h>=12&&h<17&&S.sleepPressure>55)||(sick()&&S.sleepPressure>35)))?[S.sleepPressure*0.8-30,'眠気があり、体を休めたいから']:[-99,'']}},
  sleep:{n:'就寝する',dur:0,ok:()=>!S.asleep,
   do(){startSleep(false,'')},
-  sc(){const h=hour();const night=(h>=21.5||h<4);if(night)return[S.sleepPressure*1.2+20-45,'睡眠圧が高く、夜の時間帯だから'];if(S.sleepPressure>88)return[45,'眠気が限界に近いから'];return[-99,'']}},
+  sc(){const h=hour(),d=S.sleepPressure-slH(h);if(isNight(h))return[d*2+30+(sick()?15:0),'睡眠圧が高く、夜の時間帯だから'];if(d>12)return[45,'眠気が限界に近いから'];return[-99,'']}},
  eat:{n:'食事をとる',dur:30,ok:()=>!S.asleep&&S.hunger>=20&&S.money>=600,
   do(){S.hunger=clamp(S.hunger-45);S.glucoseBoost+=25;S.stamina=clamp(S.stamina+6);S.mood=clamp(S.mood+4);S.serotonin=clamp(S.serotonin+2);S.money-=600;lg('act','食事をとった。空腹が満たされた。')},
   sc(){const h=hour(),meal=(h>=7&&h<9.5)||(h>=12&&h<14)||(h>=18&&h<21);return[S.hunger*1.1+(meal?15:0)-30,'お腹が空いていて食事の時間だから']}},
@@ -26,7 +27,7 @@ const ACT={
   do(){S.caffeine+=100;S.money-=300;S.arousal=clamp(S.arousal+10);S.mood=clamp(S.mood+1);lg('act','コーヒーを飲んだ。覚醒度が上がった（夜は睡眠に影響）。')},
   sc(){const h=hour();return h<15?[(60-alertness())*1.3-S.caffeine*0.3-10,'頭がぼんやりしているから']:[-99,'']}},
  talk:{n:'誰かと話す',dur:30,ok:()=>false,do(){},
-  sc(){const l=loneliness();const any=Object.keys(NPC_DEF).some(npcAvail);return any?[l*0.7+(S.mood<45?10:0)+(S.stress>60?10:0)-20+(S.traits.sociable-0.5)*30,'人と話したい気持ちが強いから']:[-99,'']}},
+  sc(){const l=loneliness();const any=Object.keys(NPC_DEF).some(npcAvail);return any?[l*0.8+(S.mood<45?10:0)+(S.stress>60?10:0)-14+(weekend()?6:0)+(S.traits.sociable-0.5)*30,'人と話したい気持ちが強いから']:[-99,'']}},
  journal:{n:'不安を書き出す',dur:15,ok:()=>!S.asleep,
   do(){S.anxiety=clamp(S.anxiety-12);S.stress=clamp(S.stress-6);S.focus=clamp(S.focus+2);for(const m of S.mem.slice(0,10)){if(m.v<0)m.v*=0.7}lg('mind','気持ちを書き出して整理した。嫌な記憶の重さが和らいだ。')},
   sc(){return[S.anxiety*0.9-22,'不安が頭から離れないから']}},

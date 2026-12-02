@@ -28,7 +28,7 @@
 
 ## ファイルの決まり
 
-- ゲームは一番上の `index.html`・`*.js`・`*.css`。新しいファイルは `index.html` から `<script src>`・`<link>` で読み込む（`fetch` は使わない。外部のサイトからは読み込まない）。
+- ゲームは一番上の `index.html`・`*.js`・`*.css`。新しいファイルは `index.html` から `<script src>`・`<link>` で読み込む（Claude のスクリプトは「Claude additions」区画。`fetch` は使わない。外部のサイトからは読み込まない）。
 - 1ファイル 10KB 以下。超えそうなら、関数ごとに別のファイルへ分け、`tools/check.js` で前後を比べる。
 - 新しい仕組みは `extReg({name, defaults, init, step, onAction, onTalk, onRemember, onSleep, onWake, render})` の拡張として足す（`S[name]` に入り、`defaults()` は古いセーブにも補われる）。新しいタブは `EXT_TABS` と `#tab_…`。
 - 保存のキー `hmbs_v3` の名前と形は変えない（古いセーブは `tests/playwright-smoke.cjs` も確かめる）。
@@ -46,15 +46,15 @@
 ## コードの地図（grep の目印）
 
 - `index.html`：head の `<!-- 共有カードと検索エンジン向けの説明`、`<header>`（`#clock`・`#emo`・速さ `#sp0`〜`#sp3`・`#autoBtn`・難易度・セーブ・ロード・リセット・`#busy`）、`#tabs`、`#mainSim`（`#colA` 身体・ホルモン・脳と精神・性格、`#colC` 行動・人間関係・脳活動マップ・推移、`#colR` ログ・診断・目標・実績・日次サマリー・記憶・睡眠記録）、`#tab_…`、script タグ
-- `engine.js`：`function newState`、時間 `hour`・`dayNo`・`fmt`、`circ`、`alertness`、`emotion`、睡眠 `sleepStage`・`startSleep`・`wake`、`collapse`、実績 `const ACHS`、`dailySummary`
+- `engine.js`：`function newState`、時間 `hour`・`dayNo`・`fmt`、`circ`、`alertness`、`emotion`、睡眠の二過程モデル `slL`・`slH`・`sleepStage`・`startSleep`・`wake`（質の式）、`stFloor`、`collapse`、実績 `const ACHS`、`dailySummary`
 - `engine-sim.js`：`function step`（`sleepStep`・`awakeStep`・`common`）、出来事 `const EVENTS`・`maybeEvent`、`advance`、`npcAvail`
 - `engine-actions.js`：行動 `const ACT`（n 名前・dur 分・ok 条件・do 効果・sc 自律モードの点数と理由）、`MANUAL_ORDER`
 - `engine-dialogue.js`：`ACT_JP`、`doAction`、会話 `REPLY`・`talk`・`autoTalk`、自律 `autoDecide`、`monologue`、`diagList`、保存 `save`・`load`・`reset`
 - `ui.js`：`render`、`renderActions`、ボタンの処理 `ui…`。`ui-visuals.js`：脳活動マップ `regionLevels`・`drawBrain`、`drawEEG`、`drawChart`、`loop`（250ms ごと）、`init`
 - `ext-core.js`：`extReg`、`EXT_TABS`、`uiTab`、`extInstall`
-- 拡張（`S.名前`）：`ext-actions.js`（ax 行動・出来事・実績）、`ext-physio.js`（ph 体温・血圧・HRV・血糖・食欲・体組成・免疫・風邪）、`ext-neuro.js`（nm 神経伝達物質・脳ネットワーク・脳波）、`ext-conscious.js`（cs 意識の流れ・作業記憶・注意・感情・夢）、`ext-memory.js`（mm 記憶・スキル・習慣）、`ext-world.js`（wd 暦・天気・日照）、`ext-social.js`（so メッセージ・相手の視点）、`ext-data.js`（dt 推移・CSV）、`ext-ui.js`（ui2 タブの表示）、`ext-snn.js`（sn スパイキング神経回路・摂動テスト）
+- 拡張（`S.名前`）：`ext-actions.js`（ax 行動・出来事・実績）、`ext-physio.js`（ph 体温・血圧・HRV・血糖・食欲・体組成・免疫・風邪）、`ext-neuro.js`（nm 神経伝達物質・脳ネットワーク・脳波）、`ext-conscious.js`（cs 意識の流れ・作業記憶・注意・感情・夢）、`ext-memory.js`（mm 記憶・スキル・習慣）、`ext-world.js`（wd 暦・天気・日照）、`ext-social.js`（so メッセージ・相手の視点）、`ext-data.js`（dt 推移・CSV）、`ext-ui.js`（ui2 タブの表示）、`ext-snn-core.js`（SNN 本体）・`ext-snn.js`（sn 画面・摂動テスト）、`ext-attention.js`（attention 注意・作業記憶）、`ext-sleep.js`（sl 睡眠の調節の画面・乱れ）、`ext-econ.js`（ec 生活費）、`ext-adapt.js`（ad 快楽順応）
 - `ext-share.js`：シェア（`SHARE_PAGE`・`SHARE_ITCH`・`SHARE_TAG`・`shareText`・`uiShare`）。`ext-check.js`：フック `window.__hmbs`（`state`・`run(日数)`・`bad`・`share`・`saveSize`）
 
 ## 記録
 
-- CHANGELOG.md に日付と変更点。ほかの AI の変更は、コミットから要約して「（作業：Perplexity）」などを付ける。提案の判断（取り込んだ案、見送った案と理由）も書く。TODO.md は終わった項目を消し、次の候補を足す。
+- CHANGELOG.md に日付と変更点（10KB 以下。古い記録は `changelog/` に移す）。数値の出典は SOURCES.md にも書く。ほかの AI の変更は、コミットから要約して「（作業：Perplexity）」などを付ける。提案の判断（取り込んだ案、見送った案と理由）も書く。TODO.md は終わった項目を消し、次の候補を足す。

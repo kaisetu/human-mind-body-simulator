@@ -7,7 +7,7 @@ function xPhysio(){
  const cards='<div class="cards">'+xcard('深部体温',P.core.toFixed(1)+' ℃',sick()?'発熱中':'')+xcard('血圧',Math.round(P.sys)+'/'+Math.round(P.dia),'mmHg')+xcard('心拍',rhr+' bpm','')+xcard('HRV',Math.round(P.hrv)+' ms','高いほど回復良好')+xcard('呼吸数',P.rr.toFixed(0)+' /分','')+xcard('SpO2',P.spo2.toFixed(1)+' %','')+xcard('血糖',Math.round(P.gl),P.gut>20?'食後の吸収中':P.gl<75?'低血糖ぎみ':'mg/dL')+xcard('インスリン',P.insulin.toFixed(0),'相対値')+xcard('体重',w.toFixed(1)+' kg','体脂肪率 '+fp.toFixed(1)+'%')+xcard('持久力',P.endurance.toFixed(0),'筋力 '+P.strength.toFixed(0))+xcard('免疫',P.immune.toFixed(0),'炎症 '+P.inflam.toFixed(0))+xcard('ビタミンD',P.vitD.toFixed(0),'日光で上昇')+'</div>';
  const hor=hbar('グレリン（空腹）',P.ghrelin,undefined,'#f4a261')+hbar('レプチン（満腹）',P.leptin,undefined,'#4cc9f0')+hbar('インスリン',P.insulin,undefined,'#ffd166')+hbar('グルカゴン',P.glucagon,undefined,'#e76f51')+hbar('炎症',P.inflam,undefined,'#e76f51')+hbar('免疫',P.immune,undefined,'#2a9d8f');
  const en='<div class="li">今日の摂取 '+Math.round(P.dayIn)+' kcal ／ 消費 '+Math.round(P.dayOut)+' kcal</div>'+P.hist.slice(0,7).map(x=>'<div class="li">Day '+x.d+'：摂取 '+x.i+' ／ 消費 '+x.o+' ／ 体重 '+x.w+' kg</div>').join('');
- setHTML('tab_physio',cards+'<div class="cols">'+xpanel('代謝・ホルモン',hor)+xpanel('エネルギー収支',en)+'</div>');
+ setHTML('tab_physio',cards+'<div class="cols">'+xpanel('代謝・ホルモン',hor)+xpanel('エネルギー収支',en)+'</div>'+(typeof slPanelHTML==='function'?slPanelHTML():''));
 }
 function xMind(){
  const C=S.cs,E=C.emo,J={joy:'喜び',trust:'信頼',fear:'恐れ',surprise:'驚き',sadness:'悲しみ',disgust:'嫌悪',anger:'怒り',anticipation:'期待'},KJ={task:'課題',body:'身体',emo:'感情',mem:'記憶',soc:'社会',wander:'さまよい'};

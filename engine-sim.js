@@ -13,11 +13,10 @@ function step(dt){
 }
 function sleepStep(dt,h){
  const el=S.min-S.sleepStart,st=sleepStage(el);S.sleepAcc[st]+=dt;
- const dec=st==='d'?0.22:0.15;
- S.sleepPressure=clamp(S.sleepPressure-dec*dt);
+ S.sleepPressure=clamp(S.sleepPressure*Math.exp(-dt/SL_DN));
  S.fatigue=clamp(S.fatigue-(st==='d'?0.28:st==='l'?0.14:0.1)*dt);
  S.stamina=clamp(S.stamina+0.2*dt);
- S.stress=clamp(S.stress-(st==='r'?0.1:0.04)*dt);
+ S.stress=Math.max(Math.min(S.stress,stFloor()),S.stress-(st==='r'?0.1:0.04)*dt);
  S.anxiety=clamp(S.anxiety-(st==='r'?0.1:0.02)*dt);
  if(st==='d')S.health=clamp(S.health+0.012*dt);
  if(sick())S.health=clamp(S.health+0.004*dt);
@@ -27,11 +26,11 @@ function sleepStep(dt,h){
  S.focus=clamp(S.focus-0.2*dt);
  if(S.hunger>=95||S.hydration<=8){wake(true);lg('warn','空腹や喉の渇きで目が覚めた。');return}
  if(S.napUntil!==null){if(S.min+dt>=S.napUntil)wake(false)}
- else if((el>=360&&S.sleepPressure<=10&&h>=5.5&&h<21)||el>=600)wake(false);
+ else if((el>=300&&S.sleepPressure<=slL(h)&&h>=5.5&&h<21)||el>=600)wake(false);
 }
 function awakeStep(dt,h){
  const D=Dm(),sk=sick();
- S.sleepPressure=clamp(S.sleepPressure+0.07*dt);
+ S.sleepPressure=clamp(S.sleepPressure+(125-S.sleepPressure)*(1-Math.exp(-dt/SL_UP)));
  S.hunger=clamp(S.hunger+0.08*D*dt);S.hydration=clamp(S.hydration-0.05*D*dt);
  S.fatigue=clamp(S.fatigue+(0.025*D+(sk?0.02:0))*dt);S.stamina=clamp(S.stamina-(0.03*D+(sk?0.015:0))*dt);
  const A=alertness();
