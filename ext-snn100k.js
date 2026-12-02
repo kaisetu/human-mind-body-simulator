@@ -1,8 +1,8 @@
-const SNN100K={N:100000,running:false,worker:null,ready:false,rateE:0,rateI:0,step:0,hist:[],raster:[],stimUntil:0,msPerFrame:1,dirty:false};
+const SNN100K={N:100000,running:false,worker:null,ready:false,rateE:0,rateI:0,step:0,hist:[],raster:[],stimUntil:0,msPerFrame:1,dirty:false,state:'awake',resp:null};
 const SNN100K_SRC=`
-let N,NE,NI,v,u,a,b,c,d,I,off,tgt,w,pending,step=0,cE=0,cI=0,samples=[],stimUntil=0,rs=12345;
+let N,NE,NI,v,u,a,b,c,d,I,off,tgt,w,pending,step=0,cE=0,cI=0,samples=[],stimUntil=0,rs=12345,PR={base:7,sig:5,dsc:1,wi:1,we:1,stimA:25};
 function rnd(){rs^=rs<<13;rs^=rs>>>17;rs^=rs<<5;return((rs>>>0)/4294967296)}
-function noise(){return (rnd()+rnd()+rnd()-1.5)*5}
+function noise(){return (rnd()+rnd()+rnd()-1.5)*PR.sig}
 function init(m){N=m.N;NE=Math.round(N*0.8);NI=N-NE;rs=m.seed||12345;
  v=new Float32Array(N);u=new Float32Array(N);a=new Float32Array(N);b=new Float32Array(N);c=new Float32Array(N);d=new Float32Array(N);I=new Float32Array(N);
  for(let i=0;i<N;i++){const inh=i>=NE;a[i]=inh?0.1:0.02;b[i]=0.2;c[i]=-65;d[i]=inh?2:8;v[i]=-65+10*rnd();u[i]=b[i]*v[i]}
@@ -14,14 +14,14 @@ function init(m){N=m.N;NE=Math.round(N*0.8);NI=N-NE;rs=m.seed||12345;
  postMessage({type:'ready',N:N,syn:total})}
 function stepSim(){
  const arr=pending[step%2];
- for(let q=0;q<arr.length;q++){const src=arr[q],s0=off[src],e0=off[src+1];for(let k=s0;k<e0;k++)I[tgt[k]]+=w[k]}
+ for(let q=0;q<arr.length;q++){const src=arr[q],s0=off[src],e0=off[src+1],isI=src>=NE,sc=isI?PR.wi:PR.we;for(let k=s0;k<e0;k++)I[tgt[k]]+=w[k]*sc}
  arr.length=0;
  const fired=[];const stim=step<stimUntil;
  for(let i=0;i<N;i++){const inh=i>=NE;let vi=v[i],ui=u[i];
-  let inp=I[i]+7+noise();if(stim&&!inh&&(i%200===0))inp+=25;
+  let inp=I[i]+PR.base+noise();if(stim&&!inh&&(i%200===0))inp+=PR.stimA;
   vi+=0.5*(0.04*vi*vi+5*vi+140-ui+inp);vi+=0.5*(0.04*vi*vi+5*vi+140-ui+inp);
   ui+=a[i]*(b[i]*vi-ui);
-  if(vi>=30){fired.push(i);vi=c[i];ui+=d[i];if(inh)cI++;else cE++}
+  if(vi>=30){fired.push(i);vi=c[i];ui+=inh?d[i]:d[i]*PR.dsc;if(inh)cI++;else cE++}
   if(vi<-90)vi=-90;v[i]=vi;u[i]=ui;I[i]=0}
  const nxt=pending[(step+1)%2];for(let q=0;q<fired.length;q++)nxt.push(fired[q]);
  for(let q=0;q<fired.length;q++){const idx=fired[q];if(idx%50===0&&samples.length<8000)samples.push(step*0.5,idx)}
@@ -31,8 +31,18 @@ function stepSim(){
 onmessage=e=>{const m=e.data;
  if(m.cmd==='init')init(m);
  else if(m.cmd==='run'){for(let k=0;k<m.steps;k++)stepSim()}
+ else if(m.cmd==='params'){PR=Object.assign(PR,m.p)}
  else if(m.cmd==='stim'){stimUntil=step+m.dur*2}};
 `;
+function snn100kState(){
+ if(!S.asleep)return 'awake';
+ const st=sleepStage(S.min-S.sleepStart);
+ return st==='d'?'deep':st==='r'?'rem':'light'}
+function snn100kApply(){
+ if(!SNN100K.worker)return;
+ const st=snn100kState();if(st===SNN100K.state)return;SNN100K.state=st;
+ const P={awake:{base:7,sig:5,dsc:1,wi:1,we:1},awake_low:{base:6,sig:5,dsc:1,wi:1,we:1},deep:{base:5,sig:2.5,dsc:2.5,wi:0.8,we:1.2},rem:{base:6.5,sig:5,dsc:1,wi:1,we:0.95},light:{base:6,sig:4,dsc:1.3,wi:0.9,we:1.05}}[st];
+ SNN100K.worker.postMessage({cmd:'params',p:P})}
 function snn100kStart(){
  if(SNN100K.running)return;
  if(!SNN100K.worker){
@@ -46,11 +56,12 @@ function snn100kStart(){
     SNN100K.hist.push({step:m.step,e:m.rateE,i:m.rateI});if(SNN100K.hist.length>200)SNN100K.hist.shift();
     SNN100K.dirty=true}};
   SNN100K.worker.postMessage({cmd:'init',N:SNN100K.N,seed:(Math.random()*1e9)|0})}
- SNN100K.running=true}
+ SNN100K.running=true;snn100kApply()}
 function snn100kStop(){SNN100K.running=false}
-function snn100kStim(){if(SNN100K.worker)SNN100K.worker.postMessage({cmd:'stim',dur:10})}
+function snn100kStim(){if(SNN100K.worker){SNN100K.worker.postMessage({cmd:'stim',dur:10});SNN100K.resp={t:SNN100K.step,state:snn100kState()}}}
 function snn100kTick(){
  if(!SNN100K.running||!SNN100K.ready||!SNN100K.worker)return;
+ snn100kApply();
  SNN100K.worker.postMessage({cmd:'run',steps:Math.max(1,Math.round(SNN100K.msPerFrame/0.5))})}
 function snn100kDraw(){
  const c=document.getElementById('snn100kRaster');if(!c||!c.getContext)return;const x=c.getContext('2d');if(!x)return;
@@ -63,9 +74,10 @@ function snn100kDraw(){
 function snn100kInfo(){
  const h=SNN100K.hist,len=h.length;
  const avg=k=>len?h.reduce((a,p)=>a+p[k],0)/len:0;
- const cards='<div class="cards"><div class="card"><div class="sub">ニューロン数</div><div class="cv">100,000</div><div class="sub">興奮 80,000／抑制 20,000</div></div><div class="card"><div class="sub">シナプス数</div><div class="cv">'+(SNN100K.syn?SNN100K.syn.toLocaleString():'—')+'</div><div class="sub">興奮→全領域 8本、抑制→全領域 2本</div></div><div class="card"><div class="sub">興奮性平均発火率</div><div class="cv">'+avg('e').toFixed(1)+' Hz</div></div><div class="card"><div class="sub">抑制性平均発火率</div><div class="cv">'+avg('i').toFixed(1)+' Hz</div></div><div class="card"><div class="sub">シミュレーション時間</div><div class="cv">'+(SNN100K.step*0.5).toFixed(0)+' ms</div><div class="sub">'+SNN100K.step+' ステップ</div></div></div>';
+ const st=snn100kState(),nm={awake:'覚醒',deep:'深い睡眠',rem:'レム睡眠',light:'浅い睡眠'}[st]||st;
+ const cards='<div class="cards"><div class="card"><div class="sub">ニューロン数</div><div class="cv">100,000</div><div class="sub">興奮 80,000／抑制 20,000</div></div><div class="card"><div class="sub">シナプス数</div><div class="cv">'+(SNN100K.syn?SNN100K.syn.toLocaleString():'—')+'</div><div class="sub">興奮→全領域 8本、抑制→全領域 2本</div></div><div class="card"><div class="sub">いまの状態</div><div class="cv">'+nm+'</div><div class="sub">睡眠段階と連動</div></div><div class="card"><div class="sub">興奮性平均発火率</div><div class="cv">'+avg('e').toFixed(1)+' Hz</div></div><div class="card"><div class="sub">抑制性平均発火率</div><div class="cv">'+avg('i').toFixed(1)+' Hz</div></div><div class="card"><div class="sub">シミュレーション時間</div><div class="cv">'+(SNN100K.step*0.5).toFixed(0)+' ms</div><div class="sub">'+SNN100K.step+' ステップ</div></div></div>';
  const ctl='<div class="ctl"><button onclick="snn100kStart()">開始</button><button onclick="snn100kStop()">停止</button><button onclick="snn100kStim()">刺激を与える</button><button onclick="snn100kSpeed(0.5)">0.5ms/フレーム</button><button onclick="snn100kSpeed(1)">1ms/フレーム</button><button onclick="snn100kSpeed(2)">2ms/フレーム</button></div>';
- const note='<div class="li sub">これは10万個のIzhikevich型ニューロンを、興奮性80,000・抑制性20,000に分け、各興奮性ニューロンが8本、各抑制性ニューロンが2本のランダムなシナプスで接続した実験モデルです。Web Workerで計算するため、ページの操作を妨げにくくなっています。発火率は興奮性約30Hz・抑制性約96Hzで安定することを確認していますが、これは実際の人間の脳の活動を再現するものではありません。</div>';
+ const note='<div class="li sub">睡眠段階が変わると、脳シミュのパラメータも変わります。深い睡眠では発火が減り、レム睡眠では覚醒に近い活動が戻ります。「刺激を与える」を押すと、そのときの意識・睡眠状態での応答を観察できます。</div><div class="li sub">これは10万個のIzhikevich型ニューロンを、興奮性80,000・抑制性20,000に分け、各興奮性ニューロンが8本、各抑制性ニューロンが2本のランダムなシナプスで接続した実験モデルです。Web Workerで計算します。発火率は興奮性約30Hz・抑制性約96Hzで安定することを確認していますが、これは実際の人間の脳の活動を再現するものではありません。</div>';
  const el=document.getElementById('snn100kInfo');if(el)el.innerHTML=cards+ctl+note}
 function snn100kSpeed(ms){SNN100K.msPerFrame=ms}
 if(typeof document!=='undefined'&&document.createElement&&document.body){
