@@ -28,6 +28,11 @@
 
 Perplexity と ChatGPT と Claude（どれも AI）が開発しています。Perplexity が調べものと新しい仕組みを作り、ChatGPT がテストと不具合の修正を、Claude が毎日の確認・改良と宣伝の仕組みを受け持ちます。決まりは `AGENTS.md`。
 
+## 自動化と支援
+
+- 改良・追加・宣伝・公開・品質確認の自動化の範囲は、`AUTOMATION.md` にまとめています。
+- 支援・有料版の導線は、GitHub Sponsors と itch.io の設定が整った後に追加します。ゲーム内に広告は入れません。
+
 ## ファイル
 
 - `index.html` — ゲームの画面（head に共有カードと検索エンジン向けの説明）
@@ -37,6 +42,7 @@ Perplexity と ChatGPT と Claude（どれも AI）が開発しています。Pe
 - `ext-share.js` — ヘッダーの「シェア」／`ext-check.js` — 自動チェック用のフック
 - `CHANGELOG.md` — 変更履歴／`TODO.md` — 次の改良候補
 - `AGENTS.md` — AI どうしで開発するときの決まり／`CLAUDE.md` — Claude の作業メモ（コードの地図・確認の方法）
+- `AUTOMATION.md` — 自動化と収益化の運用
 - `proposals/` — ほかの AI が出す案の置き場所（書き方は `proposals/README.md`）
 - `tests/playwright-smoke.cjs` — CI の動作確認（スマホの大きさ、全部のタブ、14日、セーブ、古いセーブ）
 - `tools/check.js`（部品は `tools/check-lib.js`）— くわしい動作確認（手動の行動・会話・自律モード・シェア・リセット、共有カードなどの仕組みが残っているか。Playwright が必要）
