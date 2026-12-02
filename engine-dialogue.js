@@ -32,7 +32,8 @@ function talk(k,style,auto){
 }
 function autoTalk(){
  const av=Object.keys(NPC_DEF).filter(npcAvail);if(!av.length)return false;
- av.sort((a,b)=>S.npc[b].aff-S.npc[a].aff);const k=av[0];
+ const pen=typeof lrNpcPenalty==='function'?lrNpcPenalty:()=>0; /* 恐れている相手は避ける（ext-learn.js） */
+ av.sort((a,b)=>(S.npc[b].aff-pen(b))-(S.npc[a].aff-pen(a)));const k=av[0];
  const style=(S.stress>60||S.anxiety>55)?'consult':(S.mood<45?'empathy':'chat');
  return talk(k,style,true);
 }

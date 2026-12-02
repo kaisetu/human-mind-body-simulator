@@ -4,7 +4,7 @@
 
 ## 開発のしかた
 
-- Perplexity（kaisetu さんの GitHub 連携）が調べものと新しい仕組みを作り、main に直接 push する（v0.1〜v0.5）。ChatGPT はテスト・不具合の修正・組み込みをプルリクエストで出し、チェックが通ったらマージする。Claude は毎日の更新で、前回からの push の確認、提案の取り込み、自分で考えた改良を行う。目標は「人体と意識の完全な再現をめざし、脳の再現を試みることで意識の再現にいたる」こと。
+- Perplexity（kaisetu さんの GitHub 連携）が調べものと新しい仕組みを作り、main に直接 push する。ChatGPT はテスト・不具合の修正・組み込みをプルリクエストで出し、チェックが通ったらマージする。Claude は毎日の更新で、前回からの push の確認、提案の取り込み、自分で考えた改良を行う。目標は「人体と意識の完全な再現をめざし、脳の再現を試みることで意識の再現にいたる」こと。
 - 作業の前に必ず `git fetch` で最新の main を取り込み、push の直前にもう一度取り込んで rebase する。ぶつかったら、ほかの AI の変更を残して自分の変更を合わせる。
 - コミットの作者が `kaisetu` のものは Perplexity・ChatGPT（または本人）、`Claude` のものは Claude。毎日の更新のコミットの件名は「毎日の更新：」で始める。前回の毎日の更新よりあとの、作者が Claude でないコミットが確認の対象。
 - ほかの AI が `index.html` を書きかえると、共有カード・構造化データや `ext-share.js`・`ext-check.js` の script タグが消えることがある。`node tools/check.js` の `mechanisms` に false があれば戻す（AGENTS.md の4）。
@@ -14,14 +14,14 @@
 ## 公開先と CI
 
 - GitHub Pages（https://kaisetu.github.io/human-mind-body-simulator/）：main に push すると `deploy.yml` がリポジトリ全体を公開する。
-- itch.io：ゲームのファイル（`bash tools/game-files.sh` の一覧）が変わると `itch.yml` がアップロード。送り先は `store/itch-target.txt`。kaisetu さんがページを作って Secret `BUTLER_API_KEY` を登録するまでは何もしない（2026-12-02 時点で未登録。手順は `store/itch-io.md`）。
+- itch.io：ゲームのファイル（`bash tools/game-files.sh` の一覧）が変わると `itch.yml` がアップロード。送り先は `store/itch-target.txt`。kaisetu さんがページを作って Secret `BUTLER_API_KEY` を登録するまでは何もしない（未登録。手順は `store/itch-io.md`）。
 - CI：`quality.yml`（一番上の `*.js` の文法、`index.html` が読み込むファイルの有無）、`playwright.yml`（全ファイル 10KB 以下〈`store/` の画像は除く〉、`tests/playwright-smoke.cjs`、`tools/check.js`）。
 - artifact はない。
 
 ## 宣伝（くわしくは promo/README.md）
 
 - 自動：共有カード（`store/og-1200x630.jpg`、`index.html` の head）、ヘッダーの「シェア」（`ext-share.js`）、IndexNow（`indexnow.yml`、毎日 13:37）、SNS 投稿（`promo/next-post.txt` が main で変わると `announce.yml` が Secret のあるサービスに投稿）。
-- 毎日の更新ですること：遊ぶ人に見える変更（ほかの AI の変更も含む）があった日だけ `promo/next-post.txt` を書きかえる（1日1回まで、日本語120文字以内＋`#HumanMindBodySimulator`＋改行＋公開ページの URL、出典のある数値だけ）。ゲームのファイルが変わった日は `sitemap.xml` の lastmod をその日にする。Buffer か Typefully のコネクタが使えるときは、同じ文を X など（Bluesky・Mastodon 以外）にも投稿する。
+- 毎日の更新ですること：遊ぶ人に見える変更（ほかの AI の変更も含む）があった日だけ `promo/next-post.txt` を書きかえる（書き方は promo/README.md の7）。ゲームのファイルが変わった日は `sitemap.xml` の lastmod をその日にする。Buffer か Typefully のコネクタが使えるときは、同じ文を X など（Bluesky・Mastodon 以外）にも投稿する。
 - 画面の見た目が大きく変わったら `node tools/store-images.js` で共有カードと itch.io 用の画像を作り直し、必ず開いて見てからコミットする。
 - itch.io のページ（https://kaisetu.itch.io/human-mind-body-simulator）が公開されたら、`ext-share.js` の `SHARE_ITCH`、構造化データの `sameAs`、README.md にその URL を入れる。
 - できないこと：itch.io のページの文章・タグ（API がない）、リポジトリの About（設定の書き込みはプロキシで禁止）、Reddit・Hacker News への投稿（本人が出す決まり）。
@@ -51,8 +51,8 @@
 - `engine-actions.js`：行動 `const ACT`（n 名前・dur 分・ok 条件・do 効果・sc 自律モードの点数と理由）、`MANUAL_ORDER`
 - `engine-dialogue.js`：`ACT_JP`、`doAction`、会話 `REPLY`・`talk`・`autoTalk`、自律 `autoDecide`、`monologue`、`diagList`、保存 `save`・`load`・`reset`
 - `ui.js`：`render`、`renderActions`、ボタンの処理 `ui…`。`ui-visuals.js`：脳活動マップ `regionLevels`・`drawBrain`、`drawEEG`、`drawChart`、`loop`（250ms ごと）、`init`
-- `ext-core.js`：`extReg`、`EXT_TABS`、`uiTab`、`extInstall`
-- 拡張（`S.名前`）：`ext-actions.js`（ax 行動・出来事・実績）、`ext-physio.js`（ph 体温・血圧・HRV・血糖・食欲・体組成・免疫・風邪）、`ext-neuro.js`（nm 神経伝達物質・脳ネットワーク・脳波）、`ext-conscious.js`（cs 意識の流れ・作業記憶・注意・感情・夢）、`ext-memory.js`（mm 記憶・スキル・習慣）、`ext-world.js`（wd 暦・天気・日照）、`ext-social.js`（so メッセージ・相手の視点）、`ext-data.js`（dt 推移・CSV）、`ext-ui.js`（ui2 タブの表示）、`ext-snn-core.js`（SNN 本体）・`ext-snn.js`（sn 画面・摂動テスト）、`ext-attention.js`（attention 注意・作業記憶）、`ext-sleep.js`（sl 睡眠の調節の画面・乱れ）、`ext-econ.js`（ec 生活費）、`ext-adapt.js`（ad 快楽順応）
+- `ext-core.js`：`extReg`、`EXT_TABS`、`uiTab`、`extInstall`、`extPanels(タブ名)`（各拡張の `panel(タブ名)` を画面の下に足す）
+- 拡張（`S.名前`）：`ext-actions.js`（ax 行動・出来事・実績）、`ext-physio.js`（ph 体温・血圧・HRV・血糖・食欲・体組成・免疫・風邪）、`ext-neuro.js`（nm 神経伝達物質・脳ネットワーク・脳波）、`ext-conscious.js`（cs 意識の流れ・作業記憶・注意・感情・夢）、`ext-memory.js`（mm 記憶・スキル・習慣）、`ext-world.js`（wd 暦・天気・日照）、`ext-social.js`（so メッセージ・相手の視点）、`ext-data.js`（dt 推移・CSV）、`ext-ui.js`（ui2 タブの表示）、`ext-snn-core.js`（SNN 本体）・`ext-snn.js`（sn 画面・摂動テスト）、`ext-attention.js`（attention 注意・作業記憶）、`ext-sleep.js`（sl 睡眠の調節の画面・乱れ）、`ext-econ.js`（ec 生活費）、`ext-adapt.js`（ad 快楽順応）、`ext-regions.js`（rg 脳領域・意識の4指標）・`ext-regions-ui.js`（画面）、`ext-learn.js`（lr 予測誤差・恐怖条件づけ・消去）
 - `ext-share.js`：シェア（`SHARE_PAGE`・`SHARE_ITCH`・`SHARE_TAG`・`shareText`・`uiShare`）。`ext-check.js`：フック `window.__hmbs`（`state`・`run(日数)`・`bad`・`share`・`saveSize`）
 
 ## 記録
