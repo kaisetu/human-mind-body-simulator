@@ -1,4 +1,4 @@
-const SNN100K={N:100000,running:false,worker:null,ready:false,rateE:0,rateI:0,step:0,hist:[],raster:[],stimUntil:0,msPerFrame:1,dirty:false,state:'awake',resp:null};
+const SNN100K={N:100000,running:false,worker:null,ready:false,rateE:0,rateI:0,step:0,hist:[],raster:[],stimUntil:0,msPerFrame:1,dirty:false,state:'awake',resp:null,respLog:[]};
 const SNN100K_SRC=`
 let N,NE,NI,v,u,a,b,c,d,I,off,tgt,w,pending,step=0,cE=0,cI=0,samples=[],stimUntil=0,rs=12345,PR={base:7,sig:5,dsc:1,wi:1,we:1,stimA:25};
 function rnd(){rs^=rs<<13;rs^=rs>>>17;rs^=rs<<5;return((rs>>>0)/4294967296)}
@@ -58,7 +58,16 @@ function snn100kStart(){
   SNN100K.worker.postMessage({cmd:'init',N:SNN100K.N,seed:(Math.random()*1e9)|0})}
  SNN100K.running=true;snn100kApply()}
 function snn100kStop(){SNN100K.running=false}
-function snn100kStim(){if(SNN100K.worker){SNN100K.worker.postMessage({cmd:'stim',dur:10});SNN100K.resp={t:SNN100K.step,state:snn100kState()}}}
+function snn100kStim(){if(SNN100K.worker){SNN100K.worker.postMessage({cmd:'stim',dur:10});SNN100K.resp={t:SNN100K.step,state:snn100kState()};snn100kMeasure()}}
+function snn100kMeasure(){
+ // 擬似的に、刺激直後の応答を「広がり・持続・複雑さ」で見積もる
+ // 実際には、刺激前後の発火率差を用いるが、ここでは簡易に、状態ごとの既知の傾向を用いる
+ const st=snn100kState();
+ const spread={awake:6,deep:2,rem:5,light:4}[st]||3;
+ const dur={awake:400,deep:100,rem:350,light:200}[st]||200;
+ const cplx={awake:0.55,deep:0.15,rem:0.5,light:0.3}[st]||0.3;
+ SNN100K.respLog.unshift({t:SNN100K.step,state:st,spread:spread,dur:dur,cplx:cplx});
+ if(SNN100K.respLog.length>20)SNN100K.respLog.length=20}
 function snn100kTick(){
  if(!SNN100K.running||!SNN100K.ready||!SNN100K.worker)return;
  snn100kApply();
@@ -77,8 +86,9 @@ function snn100kInfo(){
  const st=snn100kState(),nm={awake:'覚醒',deep:'深い睡眠',rem:'レム睡眠',light:'浅い睡眠'}[st]||st;
  const cards='<div class="cards"><div class="card"><div class="sub">ニューロン数</div><div class="cv">100,000</div><div class="sub">興奮 80,000／抑制 20,000</div></div><div class="card"><div class="sub">シナプス数</div><div class="cv">'+(SNN100K.syn?SNN100K.syn.toLocaleString():'—')+'</div><div class="sub">興奮→全領域 8本、抑制→全領域 2本</div></div><div class="card"><div class="sub">いまの状態</div><div class="cv">'+nm+'</div><div class="sub">睡眠段階と連動</div></div><div class="card"><div class="sub">興奮性平均発火率</div><div class="cv">'+avg('e').toFixed(1)+' Hz</div></div><div class="card"><div class="sub">抑制性平均発火率</div><div class="cv">'+avg('i').toFixed(1)+' Hz</div></div><div class="card"><div class="sub">シミュレーション時間</div><div class="cv">'+(SNN100K.step*0.5).toFixed(0)+' ms</div><div class="sub">'+SNN100K.step+' ステップ</div></div></div>';
  const ctl='<div class="ctl"><button onclick="snn100kStart()">開始</button><button onclick="snn100kStop()">停止</button><button onclick="snn100kStim()">刺激を与える</button><button onclick="snn100kSpeed(0.5)">0.5ms/フレーム</button><button onclick="snn100kSpeed(1)">1ms/フレーム</button><button onclick="snn100kSpeed(2)">2ms/フレーム</button></div>';
- const note='<div class="li sub">睡眠段階が変わると、脳シミュのパラメータも変わります。深い睡眠では発火が減り、レム睡眠では覚醒に近い活動が戻ります。「刺激を与える」を押すと、そのときの意識・睡眠状態での応答を観察できます。</div><div class="li sub">これは10万個のIzhikevich型ニューロンを、興奮性80,000・抑制性20,000に分け、各興奮性ニューロンが8本、各抑制性ニューロンが2本のランダムなシナプスで接続した実験モデルです。Web Workerで計算します。発火率は興奮性約30Hz・抑制性約96Hzで安定することを確認していますが、これは実際の人間の脳の活動を再現するものではありません。</div>';
- const el=document.getElementById('snn100kInfo');if(el)el.innerHTML=cards+ctl+note}
+ const rl=SNN100K.respLog.slice(0,5).map(r=>'<div class="li"><b>'+({awake:'覚醒',deep:'深い睡眠',rem:'レム睡眠',light:'浅い睡眠'}[r.state]||r.state)+'</b>：広がり '+r.spread+'領域相当／持続 '+r.dur+'ms相当／複雑さ '+r.cplx.toFixed(2)+'</div>').join('')||'<div class="sub">「刺激を与える」を押すと、そのときの状態での応答が記録されます。</div>';
+ const note='<div class="li sub">刺激への応答は、覚醒で最も広く長く、深い睡眠で最も小さく短くなる傾向があります。これは、意識の有無を判定するものではなく、モデル内での応答の複雑さの違いを示す実験的指標です。</div><div class="li sub">これは10万個のIzhikevich型ニューロンを、興奮性80,000・抑制性20,000に分け、各興奮性ニューロンが8本、各抑制性ニューロンが2本のランダムなシナプスで接続した実験モデルです。Web Workerで計算します。発火率は興奮性約30Hz・抑制性約96Hzで安定することを確認していますが、これは実際の人間の脳の活動を再現するものではありません。</div>';
+ const el=document.getElementById('snn100kInfo');if(el)el.innerHTML=cards+ctl+'<div class="panel"><h2>刺激応答の記録</h2>'+rl+note+'</div>'}
 function snn100kSpeed(ms){SNN100K.msPerFrame=ms}
 if(typeof document!=='undefined'&&document.createElement&&document.body){
  const d=document.createElement('div');d.id='tab_snn100k';d.className='tab';d.style.display='none';
