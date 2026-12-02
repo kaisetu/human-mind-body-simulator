@@ -1,17 +1,6 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Human Mind-Body Simulator v0.5｜人体・脳・意識をまるごとシミュレーション</title>
-<!-- 共有カードと検索エンジン向けの説明（ここから。消さないこと：AGENTS.md の4） -->
-<meta name="description" content="睡眠・ホルモン・血糖・脳波・神経伝達物質・感情・記憶・人間関係が、時間とともに影響しあう人体と心のシミュレーター。行動を自分で選ぶことも、自律モードで本人に考えさせることもできる無料のブラウザゲーム。脳の神経回路のシミュレーションも試せる。">
-<link rel="canonical" href="https://kaisetu.github.io/human-mind-body-simulator/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Human Mind-Body Simulator"><meta property="og:title" content="Human Mind-Body Simulator｜人体・脳・意識をまるごとシミュレーション">
-<meta property="og:description" content="睡眠・ホルモン・血糖・脳波・神経伝達物質・感情・記憶・人間関係が、時間とともに影響しあう人体と心のシミュレーター。行動を自分で選ぶことも、自律モードで本人に考えさせることもできる無料のブラウザゲーム。">
-<meta property="og:url" content="https://kaisetu.github.io/human-mind-body-simulator/"><meta property="og:locale" content="ja_JP">
-<meta property="og:image" content="https://kaisetu.github.io/human-mind-body-simulator/store/og-1200x630.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Human Mind-Body Simulator：人体・脳・意識をまるごとシミュレーションするブラウザゲーム">
-<meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Human Mind-Body Simulator","url":"https://kaisetu.github.io/human-mind-body-simulator/","image":"https://kaisetu.github.io/human-mind-body-simulator/store/og-1200x630.jpg","description":"睡眠・ホルモン・血糖・脳波・神経伝達物質・感情・記憶・人間関係が、時間とともに影響しあう人体と心のシミュレーター。行動を自分で選ぶことも、自律モードで本人に考えさせることもできる無料のブラウザゲーム。","inLanguage":["ja"],"genre":["Simulation","Educational"],"gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any","playMode":"SinglePlayer","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"author":{"@type":"Person","name":"kaisetu","url":"https://github.com/kaisetu"},"sameAs":["https://github.com/kaisetu/human-mind-body-simulator"]}</script>
-<!-- 共有カードと検索エンジン向けの説明（ここまで） -->
-<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="ext.css?v=4"></head><body><header>
-<h1>Human Mind-Body Simulator</h1><span class="tag">v0.5</span>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Human Mind-Body Simulator v0.6</title><link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="ext.css?v=4"></head><body><header>
+<h1>Human Mind-Body Simulator</h1><span class="tag">v0.6</span>
 <span id="clock">Day 1</span><span class="pill" id="emo"></span>
 <div class="ctl"><button id="sp0" onclick="uiSpeed(0)">⏸</button><button id="sp1" onclick="uiSpeed(1)">▶</button><button id="sp2" onclick="uiSpeed(2)">▶▶</button><button id="sp3" onclick="uiSpeed(3)">▶▶▶</button><button id="autoBtn" onclick="uiAuto()">自律モード OFF</button></div>
 <div class="ctl"><button id="df_easy" onclick="uiDiff('easy')">易</button><button id="df_normal" onclick="uiDiff('normal')">普通</button><button id="df_hard" onclick="uiDiff('hard')">難</button><button onclick="uiSave()">セーブ</button><button onclick="uiLoad()">ロード</button><button onclick="uiReset()">リセット</button></div>
@@ -33,17 +22,6 @@
 <div id="tab_world" class="tab" style="display:none"></div>
 <div id="tab_social" class="tab" style="display:none"></div>
 <div id="tab_data" class="tab" style="display:none"><div id="dtCtl"></div><canvas id="dtChart" width="700" height="240"></canvas><div id="dtRep" style="margin-top:10px"></div></div>
-<script src="engine.js?v=4"></script><script src="engine-sim.js?v=2"></script><script src="engine-actions.js?v=2"></script><script src="engine-dialogue.js?v=2"></script><script src="ui.js?v=4"></script><script src="ui-visuals.js?v=2"></script>
-<script src="ext-core.js?v=5"></script><script src="ext-actions.js?v=4"></script><script src="ext-physio.js?v=4"></script><script src="ext-neuro.js?v=4"></script><script src="ext-world.js?v=4"></script><script src="ext-memory.js?v=4"></script><script src="ext-conscious.js?v=5"></script><script src="ext-social.js?v=4"></script><script src="ext-data.js?v=4"></script>
-<!-- ChatGPT additions: new ChatGPT-owned extension scripts go in this section. -->
-<script src="ext-attention.js?v=1"></script><script src="ext-ui.js?v=6"></script>
-<!-- End ChatGPT additions. -->
-<!-- Perplexity additions: new Perplexity-owned extension scripts go in this section. -->
-<script src="ext-snn-core.js?v=1"></script><script src="ext-snn.js?v=6"></script>
-<!-- End Perplexity additions. -->
-<!-- Claude additions: new Claude-owned extension scripts go in this section. -->
-<script src="ext-sleep.js?v=2"></script><script src="ext-econ.js?v=1"></script><script src="ext-adapt.js?v=1"></script><script src="ext-regions.js?v=1"></script><script src="ext-regions-ui.js?v=1"></script><script src="ext-learn.js?v=1"></script><script src="ext-about.js?v=1"></script>
-<!-- End Claude additions. -->
-<!-- シェアと自動チェック用のフック（消さないこと：AGENTS.md の4） -->
-<script src="ext-share.js?v=1"></script><script src="ext-check.js?v=1"></script>
+<script src="engine.js?v=3"></script><script src="ui.js?v=3"></script>
+<script src="ext-core.js?v=4"></script><script src="ext-actions.js?v=4"></script><script src="ext-physio.js?v=4"></script><script src="ext-neuro.js?v=4"></script><script src="ext-world.js?v=4"></script><script src="ext-memory.js?v=4"></script><script src="ext-conscious.js?v=4"></script><script src="ext-social.js?v=4"></script><script src="ext-data.js?v=4"></script><script src="ext-ui.js?v=4"></script><script src="ext-snn.js?v=5"></script><script src="ext-snn100k.js?v=6"></script>
 <script>extInstall()</script></body></html>
