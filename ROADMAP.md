@@ -44,6 +44,6 @@
    - 出典：S. Dehaene, J.-P. Changeux (2011)；B. J. Baars, *A Cognitive Theory of Consciousness* (1988)。
 
 ## わかっている問題
-- 各模擬数値の出典は SOURCES.md に書く（睡眠・バランスは記入済み。それまでのモデルは未整理）。
+- 各模擬数値の出典は SOURCES.md と、画面の「データについて」（`ext-about.js`）に書く（睡眠・バランス・脳と意識・学習は記入済み。それまでのモデルは「整理中」）。
 - ext-ui.js は 9.4KB で上限に近い。新しい画面は別ファイルの関数にして `typeof …==='function'` で呼ぶ（`attentionPanelHTML`・`slPanelHTML` の形）。
 - 意識の再現は模擬であり、実際の意識や脳機能を完全に再現するものではない。
