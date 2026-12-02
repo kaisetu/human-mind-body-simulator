@@ -52,7 +52,7 @@
 - `engine-dialogue.js`：`ACT_JP`、`doAction`、会話 `REPLY`・`talk`・`autoTalk`、自律 `autoDecide`、`monologue`、`diagList`、保存 `save`・`load`・`reset`
 - `ui.js`：`render`、`renderActions`、ボタンの処理 `ui…`。`ui-visuals.js`：脳活動マップ `regionLevels`・`drawBrain`、`drawEEG`、`drawChart`、`loop`（250ms ごと）、`init`
 - `ext-core.js`：`extReg`、`EXT_TABS`、`uiTab`、`extInstall`、`extPanels(タブ名)`（各拡張の `panel(タブ名)` を画面の下に足す）
-- 拡張（`S.名前`）：`ext-actions.js`（ax 行動・出来事・実績）、`ext-physio.js`（ph 体温・血圧・HRV・血糖・食欲・体組成・免疫・風邪）、`ext-neuro.js`（nm 神経伝達物質・脳ネットワーク・脳波）、`ext-conscious.js`（cs 意識の流れ・作業記憶・注意・感情・夢）、`ext-memory.js`（mm 記憶・スキル・習慣）、`ext-world.js`（wd 暦・天気・日照）、`ext-social.js`（so メッセージ・相手の視点）、`ext-data.js`（dt 推移・CSV）、`ext-ui.js`（ui2 タブの表示）、`ext-snn-core.js`（SNN 本体）・`ext-snn.js`（sn 画面・摂動テスト）、`ext-attention.js`（attention 注意・作業記憶）、`ext-sleep.js`（sl 睡眠の調節の画面・乱れ）、`ext-econ.js`（ec 生活費）、`ext-adapt.js`（ad 快楽順応）、`ext-regions.js`（rg 脳領域・意識の4指標）・`ext-regions-ui.js`（画面）、`ext-learn.js`（lr 予測誤差・恐怖条件づけ・消去）
+- 拡張（`S.名前`）：`ext-actions.js`（ax 行動・出来事・実績）、`ext-physio.js`（ph 体温・血圧・HRV・血糖・食欲・体組成・免疫・風邪）、`ext-neuro.js`（nm 神経伝達物質・脳ネットワーク・脳波）、`ext-conscious.js`（cs 意識の流れ・作業記憶・注意・感情・夢）、`ext-memory.js`（mm 記憶・スキル・習慣）、`ext-world.js`（wd 暦・天気・日照）、`ext-social.js`（so メッセージ・相手の視点）、`ext-data.js`（dt 推移・CSV）、`ext-ui.js`（ui2 タブの表示）、`ext-snn-core.js`（SNN 本体）・`ext-snn.js`（sn 画面・摂動テスト）、`ext-attention.js`（attention 注意・作業記憶）、`ext-sleep.js`（sl 睡眠の調節の画面・乱れ）、`ext-econ.js`（ec 生活費）、`ext-adapt.js`（ad 快楽順応）、`ext-regions.js`（rg 脳領域・意識の4指標）・`ext-regions-ui.js`（画面）、`ext-learn.js`（lr 予測誤差・恐怖条件づけ・消去）、`ext-about.js`（ab データについて。出典は SOURCES.md と `AB` の両方に）
 - `ext-share.js`：シェア（`SHARE_PAGE`・`SHARE_ITCH`・`SHARE_TAG`・`shareText`・`uiShare`）。`ext-check.js`：フック `window.__hmbs`（`state`・`run(日数)`・`bad`・`share`・`saveSize`）
 
 ## 記録
