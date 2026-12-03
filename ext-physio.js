@@ -1,5 +1,5 @@
 function phMeal(kcal){const P=S.ph;P.gut+=60*(kcal/700);P.fatMass+=kcal*0.85/7700;P.dayIn+=kcal;P.na=clamp(P.na+2,125,155);S.hydration=clamp((S.hydration==null?60:S.hydration)+8,0,100)}
-extReg({name:'ph',defaults(){return{core:36.6,sys:118,dia:76,hrv:55,rr:14,spo2:98,gl:90,gut:0,insulin:8,glucagon:10,ghrelin:40,leptin:30,fatMass:13.6,leanMass:51.4,endurance:40,strength:38,immune:70,inflam:5,vitD:60,lastInf:0,dayIn:0,dayOut:0,day:1,hist:[],recovAt:0,bathAt:-9999,bathSleep:0,na:140,bv:100,sweat:0,comfort:60,shiver:0,urine:0,thirst:40,pain:0}},
+extReg({name:'ph',defaults(){return{core:36.6,sys:118,dia:76,hrv:55,rr:14,spo2:98,gl:90,gut:0,insulin:8,glucagon:10,ghrelin:40,leptin:30,fatMass:13.6,leanMass:51.4,endurance:40,strength:38,immune:70,inflam:5,vitD:60,lastInf:0,dayIn:0,dayOut:0,day:1,hist:[],recovAt:0,bathAt:-9999,bathSleep:0,na:140,bv:100,sweat:0,comfort:60,shiver:0,urine:0,thirst:40,pain:0,bladder:20}},
 init(){const i=EVENTS.findIndex(e=>e.t.indexOf('風邪')>=0);if(i>=0)EVENTS.splice(i,1)},
 step(dt){
  const P=S.ph,h=hour(),aw=!S.asleep,sk=sick(),w=P.fatMass+P.leanMass,fp=P.fatMass/w*100;
@@ -10,7 +10,7 @@ step(dt){
  const indoors=(W.loc==='自宅'||W.loc==='寝室'||W.loc==='職場');
  const effT=indoors?indoorT:outT-wind*0.5-(hum-50)*0.02;
  const feelT=effT+cloth*2;
- P.comfort=clamp(100-Math.abs(P.core-36.6)*30-Math.abs(feelT-20)*1.2-deh*0.3,0,100);
+ P.comfort=clamp(100-Math.abs(P.core-36.6)*30-Math.abs(feelT-20)*1.2-deh*0.3-(P.bladder>70?(P.bladder-70)*0.3:0),0,100);
  P.shiver=clamp(Math.max(0,(16-feelT))*2+Math.max(0,36.0-P.core)*20,0,100);
  const heat=Math.max(0,feelT-28)*1.5;
  const painTarget=clamp((sk?30:0)+Math.max(0,P.inflam-20)*0.5+Math.max(0,S.fatigue-60)*0.5,0,100);
@@ -36,11 +36,13 @@ step(dt){
  P.na=clamp(P.na-sweatRate*0.06+0.004*dt,125,155);
  P.bv=clamp(P.bv+((S.hydration||60)-P.bv)*0.02*dt/5,70,115);
  const hyd=S.hydration||60;
- const thirstTarget=clamp((60-hyd)*2,0,100);
+ const thirstTarget=clamp((60-hyd)*2+Math.max(0,P.na-140)*3,0,100);
  P.thirst+=(thirstTarget-P.thirst)*k(0.05);
- const urineRate=clamp((hyd-40)*0.02+(P.na-140)*0.01,0,2)*dt;
+ const urineRate=clamp((hyd-40)*0.02+(P.na-140)*0.01+(S.caffeine||0)*0.0005,0,2)*dt;
  P.urine+=urineRate;
- if(aw){S.focus=clamp(S.focus-deh*0.004*dt-naErr*0.02*dt-(100-P.comfort)*0.002*dt-(P.thirst>60?(P.thirst-60)*0.01*dt:0)-(P.pain>30?(P.pain-30)*0.03*dt:0));S.fatigue=clamp(S.fatigue+deh*0.003*dt+(100-P.comfort)*0.001*dt+(P.pain>30?(P.pain-30)*0.002*dt:0));if(deh>25||P.comfort<40||P.thirst>70||P.pain>40)S.mood=clamp(S.mood-0.01*dt)}
+ P.bladder=clamp((P.bladder==null?20:P.bladder)+urineRate*3,0,100);
+ if(aw&&P.bladder>=85){P.bladder=5}
+ if(aw){S.focus=clamp(S.focus-deh*0.004*dt-naErr*0.02*dt-(100-P.comfort)*0.002*dt-(P.thirst>60?(P.thirst-60)*0.01*dt:0)-(P.pain>30?(P.pain-30)*0.03*dt:0)-(P.bladder>70?(P.bladder-70)*0.015*dt:0));S.fatigue=clamp(S.fatigue+deh*0.003*dt+(100-P.comfort)*0.001*dt+(P.pain>30?(P.pain-30)*0.002*dt:0));if(deh>25||P.comfort<40||P.thirst>70||P.pain>40)S.mood=clamp(S.mood-0.01*dt)}
  P.immune+=((clamp(72+(P.endurance-40)*0.2-S.stress*0.25-Math.max(0,S.sleepPressure-60)*0.3-(S.hunger>80?5:0)+(S.hydration>40?3:-3)+(P.vitD-50)*0.1,15,100))-P.immune)*k(0.002);
  P.inflam+=(((sk?60:5)+(S.stress>70?10:0)+(fp>30?8:0))-P.inflam)*k(0.005);
  P.vitD=clamp(P.vitD-0.0008*dt,10,100);
@@ -51,6 +53,7 @@ step(dt){
 },
 onAction(id){const P=S.ph;
  if(id==='eat')phMeal(700);
+ if(id==='water'){P.thirst=clamp(P.thirst-35,0,100);P.na=clamp(P.na-1,125,155)}
  if(id==='exercise'){P.endurance=Math.min(95,P.endurance+0.45*(1-P.endurance/110));P.strength=Math.min(95,P.strength+0.2);P.leanMass+=0.0015;P.fatMass=Math.max(6,P.fatMass-350*0.85/7700);P.dayOut+=350}
  if(id==='walk'){P.endurance=Math.min(95,P.endurance+0.08);P.fatMass=Math.max(6,P.fatMass-100*0.85/7700);P.dayOut+=100;if(hour()>=7&&hour()<16.5)P.vitD=clamp(P.vitD+2.5)}
  if(id==='bath'){S.hydration=clamp((S.hydration||60)+3,0,100);P.comfort=clamp(P.comfort+10,0,100);P.pain=clamp(P.pain-5,0,100)}
@@ -61,5 +64,5 @@ panel(t){
  if(t!=='physio')return '';
  const P=S.ph;if(!P)return '';
  const W=S.wd||{};
- return xpanel('水分・電解質・体温・環境・痛み（簡略化したモデル）','<div class="cards">'+xcard('水分',Math.round(S.hydration||60),'体内の水分の模擬値')+xcard('ナトリウム',Math.round(P.na),'血中ナトリウムの模擬値')+xcard('血液量',Math.round(P.bv),'相対的な血液量の模擬値')+xcard('発汗',Math.round(P.sweat),'直近の発汗の模擬値')+'</div><div class="cards">'+xcard('快適さ',Math.round(P.comfort),'気温・体温・水分・衣服からの快適さ')+xcard('震え',Math.round(P.shiver),'寒さへの反応')+xcard('深部体温',P.core.toFixed(1)+'℃','模擬値')+xcard('のどの渇き',Math.round(P.thirst),'水分不足からの渇き')+xcard('尿量（累計）',Math.round(P.urine),'簡易な腎臓モデル')+xcard('痛み',Math.round(P.pain),'炎症・疲労・病気からの痛み')+'</div><div class="cards">'+xcard('室内温度',(W.indoorTemp||22)+'℃','簡易な室内気候')+xcard('衣服',(W.clothing||1),'寒さへの防護')+xcard('風',(W.wind||0),'屋外の風')+xcard('湿度',(W.humidity||50)+'%','発汗の蒸発に影響')+'</div><div class="li sub">水分不足・電解質のずれ・暑さ・寒さ・渇き・風・湿度・痛みは、集中・疲労・気分・心拍数に影響します。数値は模擬値であり、医学的な値ではありません。</div>');
+ return xpanel('水分・電解質・体温・環境・痛み（簡略化したモデル）','<div class="cards">'+xcard('水分',Math.round(S.hydration||60),'体内の水分の模擬値')+xcard('ナトリウム',Math.round(P.na),'血中ナトリウムの模擬値')+xcard('血液量',Math.round(P.bv),'相対的な血液量の模擬値')+xcard('発汗',Math.round(P.sweat),'直近の発汗の模擬値')+'</div><div class="cards">'+xcard('快適さ',Math.round(P.comfort),'気温・体温・水分・衣服からの快適さ')+xcard('震え',Math.round(P.shiver),'寒さへの反応')+xcard('深部体温',P.core.toFixed(1)+'℃','模擬値')+xcard('のどの渇き',Math.round(P.thirst),'水分不足・ナトリウムからの渇き')+xcard('尿量（累計）',Math.round(P.urine),'簡易な腎臓モデル')+xcard('膀胱',Math.round(P.bladder||0)+'%','排尿反射の簡易モデル')+xcard('痛み',Math.round(P.pain),'炎症・疲労・病気からの痛み')+'</div><div class="cards">'+xcard('室内温度',(W.indoorTemp||22)+'℃','簡易な室内気候')+xcard('衣服',(W.clothing||1),'寒さへの防護')+xcard('風',(W.wind||0),'屋外の風')+xcard('湿度',(W.humidity||50)+'%','発汗の蒸発に影響')+'</div><div class="li sub">水分不足・電解質のずれ・暑さ・寒さ・渇き・膀胱・風・湿度・痛みは、集中・疲労・気分・心拍数に影響します。数値は模擬値であり、医学的な値ではありません。</div>');
 }});
