@@ -43,17 +43,17 @@ function csCycle(){
 }
 function csDream(){const C=S.cs,pool=S.mem.slice(0,15),m=pool.length?pool[Math.floor(rnd()*pool.length)]:null,sr=CS_S[Math.floor(rnd()*CS_S.length)];
  const v=(m?m.v:0)*0.8-(S.anxiety>55?0.3:0);C.dreams.unshift({m:S.min,t:(m?'「'+m.t+'」と':'')+'「'+sr+'」が混ざった夢',v:v});if(C.dreams.length>12)C.dreams.length=12}
-function csLevel(){if(S.asleep){const s=sleepStage(S.min-S.sleepStart);return s==='d'?'深い睡眠（意識ほぼなし）':s==='r'?'レム睡眠（夢）':'浅い睡眠（夢の断片）'}if(S.cs.flow>60)return '没入（フロー）';const a=alertness();return a>70?'明晰':a>45?'通常':a>25?'眠気':'朦朧'}
 function metaLog(t){const C=S.cs,M=C.meta;if(!M)return;M.log.unshift({m:S.min,t:t});if(M.log.length>20)M.log.length=20;if(S.mm&&S.mm.meta&&S.mm.meta.log){S.mm.meta.log.unshift({m:S.min,t:t});if(S.mm.meta.log.length>20)S.mm.meta.log.length=20}}
 function metaIntrospect(){const C=S.cs,M=C.meta;if(!M)return;M.introspection=clamp(M.introspection+3);M.errorSense=clamp(M.errorSense+2);metaLog('内省した：いまの状態を言葉にした');lg('mind','内省した。自分の状態を少し整理できた。');S.focus=clamp(S.focus+1);render()}
 function metaReview(){const C=S.cs,M=C.meta;if(!M)return;M.confidence=clamp(M.confidence-3);M.errorSense=clamp(M.errorSense+4);metaLog('判断を見直した：自信を少し下げて誤りを探した');lg('mind','判断を見直した。思い込みを疑った。');render()}
 function metaOnAction(id,auto){const C=S.cs,M=C.meta;if(!M)return;M.lastAct=id;const good=(id==='meditate'||id==='journal'||id==='exercise'||id==='read');M.confidence=clamp(M.confidence+(good?2:-1));metaLog((auto?'自律で':'自分で')+'「'+(ACT_JP[id]||id)+'」を行った');}
+function csLevel(){if(S.asleep){const s=sleepStage(S.min-S.sleepStart);return s==='d'?'深い睡眠（意識ほぼなし）':s==='r'?'レム睡眠（夢）':'浅い睡眠（夢の断片）'}if(S.cs.flow>60)return '没入（フロー）';const a=alertness();return a>70?'明晰':a>45?'通常':a>25?'眠気':'朦朧'}
 extReg({name:'cs',defaults(){return{wm:[],cur:null,stream:[],attn:{task:20,body:20,emo:20,mem:15,soc:10,wander:15},sb:{mood:60,fatigue:20,stress:25},acc:60,meta:{confidence:55,errorSense:40,introspection:50,log:[],lastAct:null},dreams:[],flow:0,flowMax:0,conf:0,lastGW:0,lastDream:0,recalled:0,surp:0,disg:0,emo:{joy:0,trust:0,fear:0,surprise:0,sadness:0,disgust:0,anger:0,anticipation:0},dom:'平静'}},
 step(dt){
  const C=S.cs,N=S.nm,aw=!S.asleep;
  C.surp*=Math.pow(0.9,dt/5);C.disg*=Math.pow(0.95,dt/5);
  const acc=clamp(55+(S.focus-50)*0.4+(N.ach-50)*0.2-S.anxiety*0.2,10,95);C.acc=acc;
- const M=C.meta;if(M){M.confidence=clamp(M.confidence+(acc-M.confidence)*0.02*dt/5);M.errorSense=clamp(M.errorSense+((S.stress*0.2+S.anxiety*0.2+S.fatigue*0.1)/3-M.errorSense)*0.02*dt/5);M.introspection=clamp(M.introspection+((N.dmn-40)*0.3+(100-S.focus)*0.2-M.introspection)*0.02*dt/5)}
+  const M=C.meta;if(M){M.confidence=clamp(M.confidence+(acc-M.confidence)*0.02*dt/5);M.errorSense=clamp(M.errorSense+((S.stress*0.2+S.anxiety*0.2+S.fatigue*0.1)/3-M.errorSense)*0.02*dt/5);M.introspection=clamp(M.introspection+((N.dmn-40)*0.3+(100-S.focus)*0.2-M.introspection)*0.02*dt/5)}
  const sd=(100-acc)/6,nz=()=>(rnd()+rnd()+rnd()-1.5)*2*sd/1.2,r=Math.min(1,0.05*dt);
  C.sb.mood+=(clamp(S.mood+nz())-C.sb.mood)*r;C.sb.fatigue+=(clamp(S.fatigue+nz())-C.sb.fatigue)*r;C.sb.stress+=(clamp(S.stress+nz())-C.sb.stress)*r;
  const aff=(S.npc.miki.aff+S.npc.taka.aff+S.npc.haru.aff)/3,E=C.emo;

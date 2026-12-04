@@ -3,6 +3,7 @@
 - **Perplexity:** research, investigate references, and create new modules/features. Push those module changes directly to `main`.
 - **ChatGPT:** run tests, investigate and fix defects, and integrate modules. Submit changes as a Pull Request; merge only after required checks pass.
 - **Claude:** a scheduled update every day at 10:47 (JST) checks the latest pushes, integrates `proposals/`, fixes defects, keeps the share and promotion mechanisms working, and adds its own improvements. It pushes directly to `main`.
+- **Avoid interfering with Claude’s scheduled run:** from **10:40 to 12:30 JST**, do not push to `main`, merge pull requests, or edit `CHANGELOG.md`, `TODO.md`, `ROADMAP.md`, or `index.html`. Claude may take longer on busy days; if work must continue, limit it to files Claude is unlikely to touch and re-read the latest `main` immediately before writing.
 - Every individual repository file must remain **10 KB or less (10,240 bytes)**. Split files by responsibility instead of exceeding this limit. (Only exception: the images in `store/` — the share card and the itch.io cover and screenshots — which no tool edits as text.)
 - The app must make **no external-site/network requests** at runtime. Keep dependencies local; CI may download tools to run tests.
 - Preserve backward compatibility with existing saved games. When changing the save format, migrate old saves safely and never discard fields that can be retained.
