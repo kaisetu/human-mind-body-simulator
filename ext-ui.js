@@ -14,7 +14,7 @@ function xMind(){
  const a=xpanel('意識の状態','<div class="cards">'+xcard('意識レベル',csLevel(),'')+xcard('支配的な感情',C.dom,'')+xcard('フロー',Math.round(C.flow),'没入度')+xcard('自己認識の精度',Math.round(C.acc)+'%','')+'</div>'+'<div class="li">いま意識に上がっている内容：<b>'+(C.cur?C.cur.t:'—')+'</b></div>'+Object.keys(J).map(k=>hbar(J[k],E[k],undefined,'#4cc9f0')).join(''));
  const b=xpanel('作業記憶（容量 '+attCapacity()+'）',C.wm.map(x=>'<span class="wm" style="opacity:'+(0.4+x.st*0.6)+'">'+x.t+'</span>').join('')||'<div class="sub">空</div>')+xpanel('注意の配分',Object.keys(KJ).map(k=>hbar(KJ[k],(C.attn[k]||0)*1.6,Math.round(C.attn[k]||0),'#9b5de5')).join(''))+xpanel('自己認識と実際（メタ認知）',['mood','fatigue','stress'].map(k=>{const n={mood:'気分',fatigue:'疲労',stress:'ストレス'}[k],ac=S[k],bl=C.sb[k];return '<div class="li">'+n+'：実際 '+Math.round(ac)+' ／ 本人の認識 '+Math.round(bl)+'（ずれ '+Math.round(bl-ac)+'）</div>'}).join(''));
  const c=xpanel('意識の流れ',C.stream.slice(0,14).map(x=>'<div class="li"><span class="sub">'+hh(x.m)+'</span> ['+KJ[x.k]+'] '+x.t+'</div>').join('')||'<div class="sub">時間を進めると記録されます</div>')+xpanel('夢の記録',C.dreams.slice(0,6).map(d=>'<div class="li"><span class="sub">'+fmt(d.m)+'</span> '+d.t+(d.rec?' ★覚えている':'')+'</div>').join('')||'<div class="sub">まだ夢を見ていません</div>');
- setHTML('tab_mind','<div class="cols"><div>'+a+'</div><div>'+b+'</div><div>'+c+'</div></div>'+(typeof attentionPanelHTML==='function'?attentionPanelHTML():'')+extPanels('mind'));
+ setHTML('tab_mind','<div class="cols"><div>'+a+'</div><div>'+b+'</div><div>'+c+'</div></div>'+(typeof attentionPanelHTML==='function'?attentionPanelHTML():'')+(typeof metaPanelHTML==='function'?metaPanelHTML():'')+extPanels('mind'));
 }
 function xBrain(){
  const N=S.nm,B=N.band,tot=B.d+B.t+B.a+B.b+B.g;
