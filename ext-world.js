@@ -21,10 +21,11 @@ step(dt){
  if(aw&&h>=12&&h<20&&W.lightDose<12)S.mood=clamp(S.mood-0.0015*dt);
  if(aw&&(W.weather==='雨'||W.weather==='雪'))S.mood=clamp(S.mood-0.001*dt);
 }});
-/* 予測と世界モデル（簡略化）：身体・外界の変化を予測し、予測誤差を驚きと学習に反映する。
+/* 予測と世界モデル（簡略化）：身体・外界・他者の変化を予測し、予測誤差を驚きと学習に反映する。
    出典：K. Friston, “The free-energy principle: a unified brain theory?” (2010)。
+   他者の気分の予測は、心の理論の考え方に基づく簡略化（C. D. Frith & U. Frith, “The social brain”, 2007）。
    数値・係数はゲーム用の模擬値であり、医学的な値ではない。 */
-extReg({name:'pw',defaults(){return{predTemp:8,predWeather:'晴れ',predMood:60,errTemp:0,errMood:0,surprise:0,last:-9999,log:[]}},
+extReg({name:'pw',defaults(){return{predTemp:8,predWeather:'晴れ',predMood:60,errTemp:0,errMood:0,surprise:0,last:-9999,log:[],predNpc:{miki:60,taka:55,haru:62},errNpc:{miki:0,taka:0,haru:0}}},
 step(dt){
  const P=S.pw,W=S.wd;if(!W)return;
  if(S.min-P.last>=180){
@@ -39,6 +40,7 @@ step(dt){
   P.predWeather=W.weather;
   P.predMood=Math.round(pm);
   P.log.unshift({m:S.min,t:'気温のずれ '+(eT>=0?'+':'')+eT.toFixed(1)+'℃、天候'+(eW?'外れ':'通り')+'、気分のずれ '+(eM>=0?'+':'')+eM.toFixed(1)});
+  if(S.so&&S.so.mood){if(!P.predNpc)P.predNpc={miki:60,taka:55,haru:62};if(!P.errNpc)P.errNpc={miki:0,taka:0,haru:0};let mx=0,bk=null,be=0;for(const k in S.so.mood){const a=S.so.mood[k],pr=typeof P.predNpc[k]==='number'?P.predNpc[k]:60,e=a-pr;P.errNpc[k]=clamp((P.errNpc[k]||0)*0.7+e*0.3,-40,40);if(Math.abs(e)>mx){mx=Math.abs(e);bk=k;be=e}P.predNpc[k]=Math.round(clamp(a*0.6+60*0.4,0,100))}P.surprise=clamp(P.surprise+Math.min(4,mx*0.08),0,100);if(bk){const nm=(typeof NPC_DEF!=='undefined'&&NPC_DEF[bk])?NPC_DEF[bk].name:bk;P.log[0].t+='、'+nm+'の気分のずれ '+(be>=0?'+':'')+be.toFixed(1)}}
   if(P.log.length>8)P.log.length=8;
   if(S.cs&&typeof S.cs.surp==='number')S.cs.surp=clamp(S.cs.surp+P.surprise*0.02);
  }
@@ -48,5 +50,8 @@ panel(t){
  if(t!=='world')return '';
  const P=S.pw;if(!P)return '';
  const logs=P.log.slice(0,6).map(x=>'<div class="li"><span class="sub">'+hh(x.m)+'</span> '+x.t+'</div>').join('')||'<div class="sub">まだ予測の記録はありません</div>';
- return xpanel('予測と予測誤差（簡略化したモデル）','<div class="cards">'+xcard('気温の予測',P.predTemp+'℃','次の3時間の見通し')+xcard('天候の予測',P.predWeather,'次の3時間の見通し')+xcard('気分の予測',P.predMood,'疲労とストレスからの見通し')+'</div><div class="cards">'+xcard('気温の予測誤差',P.errTemp.toFixed(1)+'℃','実際とのずれ')+xcard('気分の予測誤差',P.errMood.toFixed(1),'実際とのずれ')+xcard('驚き',Math.round(P.surprise),'予測からのずれの強さ')+'</div><div class="panel"><h2>直近の予測誤差</h2>'+logs+'</div><div class="li sub">予測・予測誤差・驚きは簡略化した模擬値であり、医学的な値ではありません。</div>');
+ let npc='';
+ if(S.so&&S.so.mood&&P.predNpc){const rows=Object.keys(P.predNpc).map(k=>{const d=(typeof NPC_DEF!=='undefined'&&NPC_DEF[k])?NPC_DEF[k].name:k,a=S.so.mood[k];return '<div class="li"><b>'+d+'</b>：次の3時間の気分の予測 '+Math.round(P.predNpc[k])+'、いまの気分 '+(typeof a==='number'?Math.round(a):'—')+'、予測誤差 '+((P.errNpc&&P.errNpc[k])||0).toFixed(1)+'</div>'}).join('');npc=xpanel('他者の気分の予測（簡略化したモデル）','<div class="panel">'+rows+'</div><div class="li sub">他者の気分は、関係タブの心の理論の推定とは別に、世界モデルが3時間ごとに予測したものです。予測が外れるほど驚きが少し増えます。数値は模擬値であり、実際の他者の心を測るものではありません。</div>')}
+ return xpanel('予測と予測誤差（簡略化したモデル）','<div class="cards">'+xcard('気温の予測',P.predTemp+'℃','次の3時間の見通し')+xcard('天候の予測',P.predWeather,'次の3時間の見通し')+xcard('気分の予測',P.predMood,'疲労とストレスからの見通し')+'</div><div class="cards">'+xcard('気温の予測誤差',P.errTemp.toFixed(1)+'℃','実際とのずれ')+xcard('気分の予測誤差',P.errMood.toFixed(1),'実際とのずれ')+xcard('驚き',Math.round(P.surprise),'予測からのずれの強さ')+'</div><div class="panel"><h2>直近の予測誤差</h2>'+logs+'</div><div class="li sub">予測・予測誤差・驚きは簡略化した模擬値であり、医学的な値ではありません。</div>')+npc;
 }});
+
