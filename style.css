@@ -23,3 +23,4 @@ canvas{width:100%;background:#0e161e;border-radius:9px;border:1px solid var(--li
 .pill{padding:2px 8px;border-radius:99px;background:#1d2833;font-size:11px}
 .ach{display:inline-block;margin:2px;padding:3px 8px;border-radius:99px;font-size:11px;background:#1d2833;color:#6b7c8c}.ach.got{background:#16422f;color:#9ff0c0}
 input[type=range]{width:100%}
+#colC{display:flex;flex-direction:column}#colC>.panel:has(#npcPanel){order:99}
