@@ -39,7 +39,7 @@ function abHTML(){
  const n={};let ps='';
  for(const g of AB){let r='';for(const x of g[1]){const s=AB_ST[x[2]];n[x[2]]=(n[x[2]]||0)+1;r+='<div class="li"><span class="wm" style="margin:0 6px 0 0;padding:1px 8px;background:'+s[1]+';color:#07131a">'+s[0]+'</span>'+x[0]+'<div class="sub">'+x[1]+'</div></div>'}ps+=xpanel(g[0],r)}
  const cards='<div class="cards">'+Object.keys(AB_ST).map(k=>xcard(AB_ST[k][0],n[k]||0,'')).join('')+'</div>';
- const note=xpanel('このタブについて','<div class="li sub">このゲームの数値と動きは、人の体と心を大きく簡略化した模擬です。出典の論文やページで数値や文を確かめたものを「確認済み」、この作品の調整で研究の値ではないものを「ゲーム用」としています。診断や助言ではありません。リポジトリの SOURCES.md に、くわしい一覧があります。</div>');
+ const note=xpanel('このタブについて','<div class="li sub">このゲームの数値と動きは、人の体と心を大きく簡略化した模擬です。出典の論文やページで数値や文を確かめたものを「確認済み」、この作品の調整で研究の値ではないものを「ゲーム用」としています。診断や助言ではありません。リポジトリの SOURCES.md に、くわしい一覧があります。</div><div class="li sub">はじめて見る方へ：各項目の色つきラベルは、研究論文の根拠とゲーム用の簡略化を区別するための目安です。身体・脳・意識のつながりを体験するための模擬値としてご覧ください。</div>');
  return note+cards+'<div class="cols">'+ps+'</div>';
 }
 EXT_TABS.push(['about','データについて']);
