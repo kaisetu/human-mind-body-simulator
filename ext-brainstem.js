@@ -30,7 +30,7 @@ if(typeof extReg==='function')extReg({name:'bs',defaults(){return{hist:[],last:-
   const x=bsAutonomic(),B=S.bs;
   const card=(l,v,n)=>typeof xcard==='function'?xcard(l,v,n):'<div class="li"><b>'+l+'</b>：'+v+' '+n+'</div>';
   const bars=typeof hbar==='function'?hbar('交感神経側の活動指標',x.sympathetic,Math.round(x.sympathetic),'#e76f51')+hbar('休息・副交感神経側の指標',x.parasympathetic,Math.round(x.parasympathetic),'#2a9d8f'):'';
-  const history=(B.hist||[]).slice(0,4).map(e=>'<div class="li"><span class="sub">'+bsStamp(e.m)+'</span> 覚醒安定 '+e.s+'/100+'／傾き '+e.t+'</div>').join('')||'<div class="sub">時間を進めると60分ごとに記録します</div>';
+  const history=(B.hist||[]).slice(0,4).map(e=>'<div class="li"><span class="sub">'+bsStamp(e.m)+'</span> 覚醒安定 '+e.s+'/100／傾き '+e.t+'</div>').join('')||'<div class="sub">時間を進めると60分ごとに記録します</div>';
   const body='<div class="cards">'+card('覚醒の安定感',Math.round(x.stability),'/100')+card('自律神経の傾き',Math.round(x.tilt),x.side)+card('状態',x.sleeping?'睡眠中':'覚醒中','')+'</div>'+bars+'<div class="li">HRVモデルの補助入力：'+(x.hrvUsed?'使用（実測ではないゲーム内値）':'未使用（既定値）')+'</div><h3>推移の記録</h3>'+history+'<div class="li sub">脳幹・視床下部を含む覚醒系と、中枢自律神経ネットワークの考え方を参考にしています（Saper ほか 2005；Benarroch 1993）。既存の覚醒度・睡眠圧・心拍・HRVを置き換えず、これらの状態から補助指標を計算します。交感／副交感神経の実測値ではありません。係数はゲーム用で、簡略化したモデルです。診断や助言ではありません。</div>';
   return typeof xpanel==='function'?xpanel('脳幹・自律神経の調整（簡略化モデル）',body):'<div class="panel"><h2>脳幹・自律神経</h2>'+body+'</div>';
  }
