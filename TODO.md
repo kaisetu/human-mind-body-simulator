@@ -4,7 +4,7 @@
 
 ## kaisetu さんの作業・決定待ち
 
-- **itch.io のページ**（開発の費用を投げ銭で受け取る）：`store/itch-io.md` の手順でページ（URL `human-mind-body-simulator`）を作り、このリポジトリの Secret `BUTLER_API_KEY` を登録する。そのあとは main が変わるたびに自動でアップロードされる。公開したら、Claude が「シェア」と README に itch.io の URL を入れる。（`AUTOMATION.md` は「支援・寄付の導線を今は付けない」方針。投げ銭を受けるかは kaisetu さんが決める）
+- **itch.io のページ**（開発の費用を投げ銭で受け取る）：`store/itch-io.md` の手順でページ（URL `human-mind-body-simulator`）を作り、このリポジトリの Secret `BUTLER_API_KEY` を登録する。そのあとは main が変わるたびに自動でアップロードされる。公開したら、Claude が「シェア」と README に itch.io の URL を入れる。公開したら、Claude がゲーム内と README に「開発を支える（任意）」のリンク（新しいタブで開くだけ）も置く（`AUTOMATION.md` の「費用回収」）。
 - **SNS の自動投稿**：このリポジトリの Secret に、Bluesky・Mastodon・Misskey・Discord のどれかを登録する（`promo/README.md` の2。「生まれる確率」の Secret はこちらでは使えない）。X などは Buffer か Typefully をコネクタでつなぐ。
 - **Google 検索に出す**：Search Console に `https://kaisetu.github.io/human-mind-body-simulator/` を URL プレフィックスで追加し、確認用の HTML ファイルの名前を Issue か会話で伝えてもらえれば Claude が置く。確認できたら `sitemap.xml` を送信する（`promo/README.md` の6）。
 - **リポジトリの About**：Website に公開ページの URL を入れる（`promo/README.md` の5）。
