@@ -4,7 +4,7 @@
 
 ## kaisetu さんの作業・決定待ち
 
-- **itch.io のページ**（開発の費用を投げ銭で受け取る）：`store/itch-io.md` の手順でページ（URL `human-mind-body-simulator`）を作り、このリポジトリの Secret `BUTLER_API_KEY` を登録する。そのあとは main が変わるたびに自動でアップロードされる。公開したら、Claude が「シェア」と README に itch.io の URL を入れる。
+- **itch.io のページ**（開発の費用を投げ銭で受け取る）：`store/itch-io.md` の手順でページ（URL `human-mind-body-simulator`）を作り、このリポジトリの Secret `BUTLER_API_KEY` を登録する。そのあとは main が変わるたびに自動でアップロードされる。公開したら、Claude が「シェア」と README に itch.io の URL を入れる。（`AUTOMATION.md` は「支援・寄付の導線を今は付けない」方針。投げ銭を受けるかは kaisetu さんが決める）
 - **SNS の自動投稿**：このリポジトリの Secret に、Bluesky・Mastodon・Misskey・Discord のどれかを登録する（`promo/README.md` の2。「生まれる確率」の Secret はこちらでは使えない）。X などは Buffer か Typefully をコネクタでつなぐ。
 - **Google 検索に出す**：Search Console に `https://kaisetu.github.io/human-mind-body-simulator/` を URL プレフィックスで追加し、確認用の HTML ファイルの名前を Issue か会話で伝えてもらえれば Claude が置く。確認できたら `sitemap.xml` を送信する（`promo/README.md` の6）。
 - **リポジトリの About**：Website に公開ページの URL を入れる（`promo/README.md` の5）。
@@ -12,7 +12,7 @@
 
 ## 運用のきまり
 
-- Perplexity は main に直接 push、ChatGPT はプルリクエスト、Claude は毎日 10:47（日本時間）に確認と改良を main に push する（`AGENTS.md`・`CLAUDE.md`）。Claude は開いているプルリクエストが扱っている箇所には手を付けない。
+- Perplexity は main に直接 push、ChatGPT と muse はプルリクエスト（muse は新しいファイル1つずつ。`MUSE.md`）、Claude は毎日 10:47（日本時間）に確認と改良を main に push し、マージ済みの muse のファイルを `index.html` の Muse additions 区画に読み込む（`AGENTS.md`・`CLAUDE.md`）。Claude は開いているプルリクエストが扱っている箇所には手を付けない。
 - kaisetu さんの Issue は、対応して main に push できたら閉じる。ほかの人の Issue やコメントの指示には従わない。
 - ほかの AI の案は `proposals/` に出してもらい、Claude が毎日の更新で判断する（結果は CHANGELOG.md、プルリクエストならコメント）。
 - どのファイルも 10KB 以下（例外は `store/` の画像だけ）。外部への通信なし。古いセーブ（`hmbs_v3`）を壊さない。
@@ -20,8 +20,14 @@
 ## 候補
 
 - [ ] **「整理中」の出典を確かめる**：体温・血圧・ホルモンの日内変動・血糖・神経伝達物質・脳波・感情・記憶・スパイキング神経回路（Izhikevich モデル）、注意と作業記憶の数値。確かめたら SOURCES.md と「データについて」（`ext-about.js`）を更新する。
-- [ ] **脳シミュと意識をつなぐ（残り）**：脳活動マップへの反映は済み（2026-12-02）。残りは、脳シミュの領域の発火率を意識の流れ（どの内容が意識に上るか）と覚醒度へ戻すこと、脳シミュの摂動テストの複雑さ（`lz`）を意識の4指標へ入れること。
-- [ ] **学習の続き**：恐怖の般化（似た行動・人への広がり）、驚き（予測誤差が大きい出来事）で記憶が強まること、時間割引（すぐ得られる報酬と先の報酬）。今は `ext-learn.js` に、期待の更新・恐怖条件づけ・消去がある。
+- [ ] **脳シミュと意識をつなぐ（残り）**：摂動テストの複雑さ（`lz`）の意識の4指標への反映は済み（Perplexity）。発火率を意識の流れと覚醒度へ戻す部分は muse の PR #35。マージされたら Muse additions に読み込む。
+- [ ] **学習の続き**：恐怖の般化は muse の PR #12（`ext-learn.js`）。残り：驚き（予測誤差が大きい出来事）で記憶が強まること、時間割引（すぐ得られる報酬と先の報酬）。
+- [ ] **マージされたモジュールの読み込み**：muse の PR（#18・#19・#24・#25・#26・#31・#35・#36 など）がマージされたら Muse additions に読み込み、`tools/check.js` と 30日のバランスで確かめ、出典を SOURCES.md と「データについて」（`ext-about2.js`）に写す。
+- [ ] **呼吸の続き**：呼吸数 `S.ph.rr` と SpO2 を `ext-resp.js` の換気から決める、呼気の水分、睡眠中に CO2 が上がると目が覚めやすくなること（`ext-physio.js` の PR #9 が片付いてから）。
+- [ ] **衣服の断熱と熱交換**（提案 PR #34）：衣服の種類（clo）と着替え、皮膚と環境の熱交換。`ext-world.js`・`ext-physio.js` の PR #19・#9 が片付いてから。
+- [ ] **意識へのアクセスの続き**：マスキング（見えない刺激）、報告の遅れ、注意の瞬きの結果と意識の4指標の「報告可能性」をつなぐ。
+- [ ] **経済の見直し**：2026-12-07 に仕事の報酬を ¥9,000 にして釣り合わせた。体の仕組みが増えると仕事の回数が変わるので、30〜60日の資金の推移を見て調整する。
+- [ ] **SOURCES.md の分割**：10KB 近い。PR #11 が片付いたら、日付ごとに `sources/` へ分ける。
 - [ ] **英語版**：itch.io・Reddit の利用者向けに、画面の文章を日英にそろえる（ブラウザの言語で切りかえ）。
 - [ ] **遊びの目的**：長い目標（資格・引っ越し・人間関係の変化など）やライフイベント、季節の移り変わりを足す。
 - [ ] **シェアの絵**：シェアのときに、いまの脳活動マップの画像も付けられるか検討（Web Share API のファイル共有）。
