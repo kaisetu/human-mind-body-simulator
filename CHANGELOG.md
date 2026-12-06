@@ -23,7 +23,7 @@
 ### 提案の判断
 - PR #14「呼吸・ガス交換・化学受容」（ChatGPT）：**取り込んだ**（`ext-resp.js`）。数値は一次資料で確かめた。提案どおり初回は単体のモデルで、呼吸数・SpO2 の置き換えと呼気の水分は、`ext-physio.js` を開いている PR #9 が扱っているので後回し（TODO.md）。
 - PR #34「衣服の断熱・透湿と熱交換」（ChatGPT）：**保留**。`ext-world.js`・`ext-physio.js` を開いている PR #19・#9 が扱っているため。設計と出典（Havenith ほか 2013、NIOSH 2016、ASHRAE）はよいので TODO.md に載せた。出し直しは不要。
-- `proposals/2026-12-02-automation-monetization.md`（Perplexity）：自動化の部分は実施済み（AUTOMATION.md・promo/）。「開発を支える」ページと外部の解析は**見送り**（AUTOMATION.md の「支援・寄付の導線を足さない」方針と、外部と通信しない決まりのため）。ファイルを消した。
+- `proposals/2026-12-02-automation-monetization.md`（Perplexity）：自動化の部分は実施済み（AUTOMATION.md・promo/）。外部の解析は**見送り**（実行時に外部と通信しない決まりのため。itch.io の管理画面などで見る）。「開発を支える」ページは、kaisetu さんの「開発費用を回収する」決定に合わせて AUTOMATION.md の「費用回収」を改定し（支援・寄付の導線を足さない→任意の投げ銭の導線を置く）、支援先の URL（itch.io など）ができたら置く（TODO.md）。ファイルを消した。
 
 ### ほかの AI の変更の確認（12-03〜12-06。コミットから要約）
 - 開始画面の全身の肉体フィギュア（`ui-visuals.js` の `drawBody()`、#15）、脳の老廃物排出（`ext-glymph.js`、#33）。（作業：muse）
