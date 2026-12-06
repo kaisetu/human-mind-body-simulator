@@ -82,6 +82,14 @@ init();
  d.innerHTML='<h2>全身の肉体</h2><canvas id="bodyFig" width="600" height="320"></canvas><div class="li sub">部位の色は今の状態の目安です（数値は模擬値）。頭=眠気・集中、胸=心拍・ストレス、腹=空腹・水分、腕と脚=疲労・体力、輪郭=痛み。</div>';
  col.insertBefore(d,col.firstChild);
 })();
+var bodyPhoto=null,bodyPhotoOK=false;
+function loadBodyPhoto(){
+ if(bodyPhoto)return bodyPhoto;
+ var im=new Image();
+ im.onload=function(){bodyPhotoOK=true};
+ im.src='store/body-photo.webp';
+ bodyPhoto=im;return im;
+}
 function drawBody(){
  var c=$('bodyFig');if(!c||!c.getContext||!S)return;var x=c.getContext('2d');if(!x)return;
  var W=600,H=320;x.clearRect(0,0,W,H);x.fillStyle='#0e161e';x.fillRect(0,0,W,H);
@@ -93,12 +101,21 @@ function drawBody(){
  var fat=clamp(S.fatigue/100,0,1),sta=clamp(S.stamina/100,0,1);
  function glow(px,py,r,col,a){var g=x.createRadialGradient(px,py,1,px,py,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.globalAlpha=Math.min(.95,a);x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill();x.globalAlpha=1;}
  function limb(px,py,ang,len,w){x.save();x.translate(px,py);x.rotate(ang);x.beginPath();x.rect(-w/2,0,w,len);x.fill();x.stroke();x.restore();}
- var base=S.asleep?'#1b2836':'#22364a';
- x.fillStyle=base;x.strokeStyle=pain>.35?'#e76f51':'#3b5368';x.lineWidth=2+Math.round(pain*2);
- x.beginPath();x.arc(cx,54,30,0,Math.PI*2);x.fill();x.stroke();
- x.beginPath();x.ellipse(cx,142,54,60,0,0,Math.PI*2);x.fill();x.stroke();
- limb(cx-58,102,.28,86,17);limb(cx+58,102,-.28,86,17);
- limb(cx-26,192,.07,102,20);limb(cx+26,192,-.07,102,20);
+ var im=loadBodyPhoto();
+ if(bodyPhotoOK&&im.complete&&im.naturalWidth>0){
+  x.save();
+  if(pain>.35){x.shadowColor='#e76f51';x.shadowBlur=16*pain}
+  x.drawImage(im,cx-80,0,160,320);
+  x.restore();
+  if(S.asleep){x.fillStyle='rgba(11,15,20,.45)';x.fillRect(cx-80,0,160,320)}
+ }else{
+  var base=S.asleep?'#1b2836':'#22364a';
+  x.fillStyle=base;x.strokeStyle=pain>.35?'#e76f51':'#3b5368';x.lineWidth=2+Math.round(pain*2);
+  x.beginPath();x.arc(cx,54,30,0,Math.PI*2);x.fill();x.stroke();
+  x.beginPath();x.ellipse(cx,142,54,60,0,0,Math.PI*2);x.fill();x.stroke();
+  limb(cx-58,102,.28,86,17);limb(cx+58,102,-.28,86,17);
+  limb(cx-26,192,.07,102,20);limb(cx+26,192,-.07,102,20);
+ }
  glow(cx,54,44,'#9b5de5',.15+slp*.75);
  glow(cx,54,30,'#4cc9f0',foc*.35);
  glow(cx-15,122,26,'#e63946',.25+hrN*.7);
