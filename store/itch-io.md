@@ -8,7 +8,7 @@ itch.io にこのゲームのページを作り、開発の費用を投げ銭で
 - **B. Claude に操作してもらう**：パソコンで Claude デスクトップアプリ（Mac・Windows）を開いたまま、新しいタスクを始めて下の文を送る（スマホの Claude から送っても、デスクトップアプリが開いていれば動く）。itch.io が内蔵ブラウザに開いたら、自分でログインする（Chrome などで itch.io にログイン済みなら「Import cookies」で取り込める）。パスワードはチャットに書かない。GitHub の Secret の登録（下の1）は、自分で行う。毎日の自動更新（クラウドで動くスケジュールタスク）からは、このブラウザは使えない。
 
 ```
-https://github.com/kaisetu/human-mind-body-simulator/blob/main/store/itch-io.md を読んで、そのとおりに itch.io に「Human Mind-Body Simulator」のページ（URL は https://kaisetu.itch.io/human-mind-body-simulator）を作って設定してください。支払い・受け取り・税の設定には触らないでください。保存する前に、変える項目を一覧で見せてください。
+https://github.com/kaisetu/human-mind-body-simulator/blob/main/store/itch-io.md を読んで、そのとおりに itch.io に「Human Mind-Body Simulator」のページ（URL は https://kaisetu.itch.io/human-mind-body-simulator）を作って設定してください。支払い・受け取り・税の設定には触らないでください。保存する前に、変える項目を一覧で見せてください。作業のあと、手順書の8のとおりに、収益を受け取れる状態かを見て確かめ（設定は変えない）、結果を教えてください。
 ```
 
 ## 0. ページを作る（下書き）
@@ -107,3 +107,16 @@ Human Mind-Body Simulator is out: body, brain and mind in one browser sim
 ```
 It is updated almost every day. Ideas and corrections to the models are welcome in the comments.
 ```
+
+## 8. 収益を受け取れるかの確認（見るだけ。設定は変えない）
+
+作業のあとに、次を見て確かめる。支払い・受け取り・税の設定は変えず、足りないものは kaisetu さんに伝えるだけにする。出典：itch.io の説明「Payments」（https://itch.io/docs/creators/payments）。
+
+- **ページ**：Visibility が Public で、Pricing が $0 or donate（投げ銭ができる）になっているか。
+- **受け取りの方法（Payment mode）**：アカウントの設定で、どちらになっているか。
+  - 「Collected by itch.io, paid later」（itch.io Payouts）：お金は itch.io にたまり、**自分で Payout を申し込む**と PayPal か Payoneer に払われる。申し込めるのは7日以上前の取引の分から。人が確かめるので、申し込みは月に1回ほどが勧められている。USD だけ。売り手の規約（seller terms）への同意が要る。
+  - 「Direct to you」：つないだ PayPal か Stripe に、そのつど直接入る。
+- **税の情報（Tax Information のタブ）**：Payouts のときは、Tax Interview を終えて、情報が確認済みになっていないと受け取れない。納税者番号がないと、30% が源泉徴収される。
+- **受け取り先**：PayPal か Payoneer（Direct なら PayPal か Stripe）がつながっているか。
+- **itch.io の取り分（Open Revenue Sharing）**：初めは 10%（0〜100% で変えられる）。見るだけ。
+- 結果は「足りているもの」と「足りないもの」に分けて報告する。
