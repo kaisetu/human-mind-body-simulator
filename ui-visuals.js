@@ -92,13 +92,23 @@ function drawBody(){
  var hun=clamp(S.hunger/100,0,1),hyd=clamp((S.hydration==null?60:S.hydration)/100,0,1);
  var fat=clamp(S.fatigue/100,0,1),sta=clamp(S.stamina/100,0,1);
  function glow(px,py,r,col,a){var g=x.createRadialGradient(px,py,1,px,py,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.globalAlpha=Math.min(.95,a);x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill();x.globalAlpha=1;}
- function limb(px,py,ang,len,w){x.save();x.translate(px,py);x.rotate(ang);x.beginPath();x.rect(-w/2,0,w,len);x.fill();x.stroke();x.restore();}
- var base=S.asleep?'#1b2836':'#22364a';
- x.fillStyle=base;x.strokeStyle=pain>.35?'#e76f51':'#3b5368';x.lineWidth=2+Math.round(pain*2);
- x.beginPath();x.arc(cx,54,30,0,Math.PI*2);x.fill();x.stroke();
- x.beginPath();x.ellipse(cx,142,54,60,0,0,Math.PI*2);x.fill();x.stroke();
- limb(cx-58,102,.28,86,17);limb(cx+58,102,-.28,86,17);
- limb(cx-26,192,.07,102,20);limb(cx+26,192,-.07,102,20);
+ var skin=x.createLinearGradient(cx-60,0,cx+60,0);skin.addColorStop(0,'#e9b58c');skin.addColorStop(.5,'#dfa67a');skin.addColorStop(1,'#c98d60');
+ var sh='rgba(122,66,32,.4)';x.fillStyle=skin;x.strokeStyle=pain>.35?'#e76f51':'#8a5a38';x.lineWidth=1.5+Math.round(pain*2);
+ x.beginPath();x.ellipse(cx,52,26,30,0,0,Math.PI*2);x.fill();x.stroke();
+ x.fillStyle='#2b2018';x.beginPath();x.ellipse(cx,44,27,16,0,Math.PI,0);x.fill();
+ x.beginPath();x.moveTo(cx-12,80);x.lineTo(cx+12,80);x.lineTo(cx+10,96);x.lineTo(cx-10,96);x.closePath();x.fillStyle=skin;x.fill();
+ x.beginPath();x.moveTo(cx-52,94);x.bezierCurveTo(cx-58,120,cx-36,138,cx-34,158);x.lineTo(cx-40,192);x.lineTo(cx+40,192);x.lineTo(cx+34,158);x.bezierCurveTo(cx+36,138,cx+58,120,cx+52,94);x.bezierCurveTo(cx+30,84,cx-30,84,cx-52,94);x.closePath();x.fill();x.stroke();
+ function tap(px,py,qx,qy,ex,ey,w){x.beginPath();x.moveTo(px-w/2,py);x.quadraticCurveTo(qx,qy,ex,ey);x.lineTo(ex+w*.7,ey+4);x.quadraticCurveTo(qx+w*.8,qy+8,px+w/2,py+4);x.closePath();x.fill();x.stroke();}
+ tap(cx-54,96,cx-76,140,cx-82,186,13);tap(cx+54,96,cx+76,140,cx+82,186,13);
+ tap(cx-24,194,cx-30,250,cx-28,296,19);tap(cx+24,194,cx+30,250,cx+28,296,19);
+ x.fillStyle=skin;x.beginPath();x.ellipse(cx-28,302,15,5,0,0,Math.PI*2);x.fill();x.stroke();x.beginPath();x.ellipse(cx+28,302,15,5,0,0,Math.PI*2);x.fill();x.stroke();
+ x.strokeStyle=sh;x.lineWidth=1;
+ x.beginPath();x.moveTo(cx-14,48);x.quadraticCurveTo(cx,52,cx+14,48);x.stroke();
+ x.beginPath();x.moveTo(cx-20,112);x.quadraticCurveTo(cx,120,cx+20,112);x.stroke();
+ x.beginPath();x.moveTo(cx-16,128);x.quadraticCurveTo(cx,136,cx+16,128);x.stroke();
+ x.beginPath();x.moveTo(cx,140);x.lineTo(cx,178);x.stroke();
+ x.beginPath();x.arc(cx,168,3,0,Math.PI*2);x.stroke();
+ x.beginPath();x.moveTo(cx-24,240);x.quadraticCurveTo(cx-26,244,cx-24,248);x.stroke();x.beginPath();x.moveTo(cx+24,240);x.quadraticCurveTo(cx+26,244,cx+24,248);x.stroke();
  glow(cx,54,44,'#9b5de5',.15+slp*.75);
  glow(cx,54,30,'#4cc9f0',foc*.35);
  glow(cx-15,122,26,'#e63946',.25+hrN*.7);
@@ -114,3 +124,4 @@ function drawBody(){
  var rows=[['頭部','眠気 '+Math.round(S.sleepPressure)+' / 集中 '+Math.round(S.focus)],['心臓','心拍 約'+Math.round(S.hr)+' / ストレス '+Math.round(S.stress)],['腹部','空腹 '+Math.round(S.hunger)+' / 水分 '+Math.round(S.hydration==null?60:S.hydration)],['腕・脚','疲労 '+Math.round(S.fatigue)+' / 体力 '+Math.round(S.stamina)],['全身','痛み '+Math.round((S.ph&&S.ph.pain)||0)+' / 健康 '+Math.round(S.health)]];
  for(var i=0;i<rows.length;i++){x.fillStyle='#8fa3b5';x.fillText(rows[i][0],400,86+i*34);x.fillStyle='#cfe3f2';x.fillText(rows[i][1],400,102+i*34);}
 }
+
