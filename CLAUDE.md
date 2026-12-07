@@ -4,11 +4,11 @@
 
 ## 開発のしかた
 
-- Perplexity は調べものと新しい仕組みを main に直接 push、ChatGPT はテスト・修正・組み込みをプルリクエストで出し、チェック後にマージ、muse は新しいファイル1つずつのプルリクエスト（`MUSE.md`）。Claude は毎日の更新で、前回からの push の確認、提案の取り込み、マージ済みの muse のファイルの読み込み（Muse additions 区画）と出典の記録、自分で考えた改良を行う。目標は「人体と意識の完全な再現をめざし、脳の再現を試みることで意識の再現にいたる」こと。
+- ほかの AI（muse・ChatGPT・Perplexity）は `ai/名前-…` のブランチとプルリクエストで出し、自分ではマージしない（muse の決まりは `MUSE.md`）。2026-12-08 から、プルリクエストの統合（確かめてマージし、index.html のその AI の区画で読み込む）は Claude の毎日の更新の担当。Claude は毎日の更新で、前回からの変更の確認、プルリクエストの統合、提案の取り込み、出典の記録、自分で考えた改良を行う。目標は「人体と意識の完全な再現をめざし、脳の再現を試みることで意識の再現にいたる」こと。
 - 作業の前に必ず `git fetch` で最新の main を取り込み、push の直前にもう一度取り込んで rebase する。ぶつかったら、ほかの AI の変更を残して自分の変更を合わせる。
 - コミットの作者が `kaisetu` のものは Perplexity・ChatGPT・muse（ブランチ `ai/名前-…` でわかる）、`Claude` のものは Claude。毎日の更新の件名は「毎日の更新：」で始める。Perplexity も同じ件名を使うので、前回の毎日の更新は `git log --author=Claude` で探し、そのあとの作者が Claude でないコミットを確認する。
 - ほかの AI が `index.html` を書きかえると、共有カード・構造化データ・`ext-share.js`・`ext-check.js` の script タグ・Claude additions の区画が消えることがある。`node tools/check.js` の `mechanisms`（`sections`・`claudeScripts` も）に false があれば戻す（AGENTS.md の4・8）。
-- 開いているプルリクエスト（ChatGPT など）が扱っている箇所には手を付けない。
+- 統合しない開いているプルリクエストと、PR のない `ai/*` ブランチが扱っている箇所には手を付けない。肉体フィギュアの2案（PR #38・#39）は kaisetu さんが選ぶまでマージしない。
 - `ROADMAP.md` は Perplexity の計画（次にやること・出典・わかっている問題）。Claude が項目に取り組んだら「終わったこと」に移す。
 
 ## 公開先と CI
