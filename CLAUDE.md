@@ -37,7 +37,7 @@
 - `node tools/check.js`：スマホ縦画面で、全部のタブ・手動の行動・会話・速さ・自律モード7日・セーブとロード・シェア・リセットを操作し、エラーと状態の NaN を調べる（`ok: true` なら合格）。`--size=1280x800`・`--days=30`・`--seed=1`・`--shots=フォルダ`・`--url=` が使える。
 - `node tests/playwright-smoke.cjs`（ChatGPT の CI と同じ。先に `python3 -m http.server 4173 --bind 127.0.0.1` を動かす）。
 - バランスを変えたときは `node tools/check.js --seed=1 --days=30` の `auto`（気分・健康・ストレス・お金・倒れた回数など）を変更前（`git archive` で取り出す）と複数シードの平均で比べる。
-- 10KB の確認：`find . -type f -size +10240c -not -path './.git/*' -not -path './store/*.png' -not -path './store/*.jpg'` が何も出さないこと。
+- 10KB の確認：`find . -type f -size +10240c -not -path './.git/*' -not -path './store/*.png' -not -path './store/*.jpg' -not -path './store/*.webp'` が何も出さないこと。
 - 調べものは、まず WebSearch で一次資料を探し、読むページを絞る（StatPearls が読めないときは PMC の論文ページ）。
 - 改良を1〜3個終えるごとに確かめ、最新を取り込んでからコミットして push する（途中で枠が尽きても残る）。1回に合わせて5件以上が目標。push の確認と提案の取り込みを先にこなす。
 - 新しいコンテンツ（出典つき）2件以上と設計の見直しは毎回行う。
