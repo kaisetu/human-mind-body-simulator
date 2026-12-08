@@ -1,8 +1,9 @@
 # Repository contribution rules
 
-- **Perplexity:** research, investigate references, and create new modules/features. Push those module changes directly to `main`.
-- **ChatGPT:** run tests, investigate and fix defects, and integrate modules. Submit changes as a Pull Request; merge only after required checks pass.
-- **Claude:** a scheduled update every day at 10:47 (JST) checks the latest pushes, integrates `proposals/`, fixes defects, keeps the share and promotion mechanisms working, and adds its own improvements. It pushes directly to `main`.
+- **Perplexity:** research, investigate references, and create new modules/features on request. Submit changes as a Pull Request (`ai/perplexity-*`); do not merge your own Pull Request.
+- **ChatGPT:** run tests, investigate and fix defects, and integrate modules. Submit changes as a Pull Request (`ai/chatgpt-*`); do not merge your own Pull Request.
+- **muse:** builds new brain and body models, one new `ext-*.js` file per Pull Request (`ai/muse-*` branches). It does not merge and does not edit `index.html` or the record files; Claude loads merged muse files in the **Muse additions** section and records their sources. Details: `MUSE.md`.
+- **Claude:** a scheduled update every day at 10:47 (JST) checks the latest pushes, integrates `proposals/`, **reviews and merges other AIs' Pull Requests that pass the checks (from 2026-12-08, kaisetu's decision)**, fixes defects, keeps the share and promotion mechanisms working, and adds its own improvements. It pushes directly to `main`.
 - **Avoid interfering with Claude’s scheduled run:** from **10:40 to 12:30 JST**, do not push to `main`, merge pull requests, or edit `CHANGELOG.md`, `TODO.md`, `ROADMAP.md`, or `index.html`. Claude may take longer on busy days; if work must continue, limit it to files Claude is unlikely to touch and re-read the latest `main` immediately before writing.
 - Every individual repository file must remain **10 KB or less (10,240 bytes)**. Split files by responsibility instead of exceeding this limit. (Only exception: the images in `store/` — the share card and the itch.io cover and screenshots — which no tool edits as text.)
 - The app must make **no external-site/network requests** at runtime. Keep dependencies local; CI may download tools to run tests.
@@ -20,8 +21,8 @@
 ## 1. 最新を読んでから書く
 
 - ファイルを書きかえる前に、必ず main にある最新の中身を読み直す。GitHub 連携ツールでは、書く直前にそのファイルを読み、その内容をもとに直す。前に読んだ内容や、会話の中で覚えている古い版をもとにファイル全体を書き戻さない（ほかの AI の変更が消える）。
-- main に直接 push するのは Perplexity と Claude。ほかの AI は、main から作ったブランチでプルリクエストを出す。
-- `index.html` の拡張スクリプト読み込み欄には `<!-- ChatGPT additions: ... -->` と `<!-- Perplexity additions: ... -->` の2区画を置く。各担当は自分の区画内にのみ新しい `<script src>` を追加し、相手の区画や既存の共通読み込みを変更しない。依存するスクリプトは必要な順序を守り、SNN 分割時は `ext-snn-core.js` を `ext-snn.js` より前に読み込む。
+- main に直接 push するのは Claude だけ。ほかの AI（Perplexity・ChatGPT・muse など）は、main から作ったブランチでプルリクエストを出し、自分ではマージしない（統合は Claude の毎日の更新。2026-12-08 から）。muse の決まりは `MUSE.md`。
+- `index.html` の拡張の読み込み欄は、担当ごとの区画に分ける（8を参照）。
 - 1回のコミットは1つの目的に絞る。ファイル全体の整形（自動フォーマット、インデントや改行の一括変更）はしない。
 
 ## 2. 触らないもの
@@ -68,8 +69,7 @@
 
 ## 8. index.html の拡張読み込み区画
 
-- `index.html` の拡張読み込み欄は、コメントで区切られた **ChatGPT additions** と **Perplexity additions** の2区画に分ける。
-- Perplexity は Perplexity 区画、ChatGPT は ChatGPT 区画にのみ新規スクリプト読み込みを追加する。相手の区画を編集しない。
-- 区画間に依存がある場合は、読み込み順を明示して保つ。SNN 分割モジュールは `ext-snn-core.js` を `ext-snn.js` より前に置く。
-- 共通の既存スクリプト読み込みは両区画の外に置き、移動・削除しない。マージ時は両区画の内容を残す。
-- Claude の新しいスクリプトは、両区画のあとの **Claude additions** 区画に足す（`ext-sleep.js` など）。マージ時は3区画の内容を残す。
+- `index.html` の拡張の読み込み欄は、コメントで区切った4区画に分ける：**ChatGPT additions**・**Perplexity additions**・**Claude additions**・**Muse additions**（この順。そのあとに「シェアと自動チェック用のフック」と `extInstall()`）。
+- 各担当は自分の区画にだけ新しい `<script src>` を足す。ほかの区画と、区画の外にある共通の読み込みは、動かさない・消さない。マージのときは全区画の内容を残す（Claude の区画が消えると「データについて」タブや睡眠のモデルが動かなくなり、`node tools/check.js` が失敗する）。
+- muse は `index.html` を触らない。マージされた muse のファイルは、Claude が毎日の更新で Muse additions 区画に足す（`MUSE.md`）。
+- 区画どうしの読み込み順を守る。SNN 分割モジュールは `ext-snn-core.js` を `ext-snn.js` より前に置く。
