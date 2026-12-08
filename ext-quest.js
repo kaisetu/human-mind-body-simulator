@@ -5,9 +5,9 @@
    keep＝その間ずっと守る、end＝本睡眠に入るときに判定、wake＝その本睡眠から目覚めたときに判定、do＝その行動をする、
    talk＝会話する、work＝仕事を50進める、nocaf＝15時以降にコーヒーを飲まない。チャレンジの日数は暦の日で数える。 */
 const QS_POOL={
- body:[['hyd','水分を30以上に保つ','keep',()=>S.asleep||S.hydration>=30],['hunger','強い空腹（80以上）を避ける','keep',()=>S.asleep||S.hunger<80],['health','健康90以上で眠りにつく','end',()=>S.health>=90],['nocaf','15時以降にコーヒーを飲まない','nocaf'],['sp','睡眠圧を90未満に保つ','keep',()=>S.sleepPressure<90]],
- brain:[['sleepq','睡眠の質75以上で目覚める','wake',l=>l.q>=75],['sleep7','7時間以上眠って目覚める','wake',l=>l.tot>=420],['deep','深い眠り1.5時間以上で目覚める','wake',l=>l.d>=90],['mood','気分60以上で眠りにつく','end',()=>S.mood>=60],['calm','ストレス35以下で眠りにつく','end',()=>S.stress<=35]],
- act:[['ex','運動する','do','exercise'],['walk','散歩する','do','walk'],['talk','誰かと話す','talk'],['cook','自炊する','do','cook'],['sun','日光浴をする','do','sun'],['work','仕事を50進める','work'],['breath','呼吸を整える','do','meditate']]
+ body:[['hyd','水分を30以上に保つ','keep',()=>S.asleep||S.hydration>=30],['hunger','強い空腹（80以上）を避ける','keep',()=>S.asleep||S.hunger<80],['health','健康90以上で眠りにつく','end',()=>S.health>=90],['nocaf','15時以降にコーヒーを飲まない','nocaf'],['sp','睡眠圧を90未満に保つ','keep',()=>S.sleepPressure<90],['core','体温を36.0〜37.2℃に保つ','keep',()=>S.asleep||!S.ph||(S.ph.core>=36&&S.ph.core<=37.2)],['pain','痛みを30未満に保つ','keep',()=>S.asleep||!S.ph||S.ph.pain<30]],
+ brain:[['sleepq','睡眠の質75以上で目覚める','wake',l=>l.q>=75],['sleep7','7時間以上眠って目覚める','wake',l=>l.tot>=420],['deep','深い眠り1.5時間以上で目覚める','wake',l=>l.d>=90],['mood','気分60以上で眠りにつく','end',()=>S.mood>=60],['calm','ストレス35以下で眠りにつく','end',()=>S.stress<=35],['pvt','眠りにつく前の警戒テストで、反応の遅れ（ラプス）が2回以下','end',()=>!S.pv||!S.pv.T.length||S.pv.T[0].lap<=2]],
+ act:[['ex','運動する','do','exercise'],['walk','散歩する','do','walk'],['talk','誰かと話す','talk'],['cook','自炊する','do','cook'],['sun','日光浴をする','do','sun'],['work','仕事を50進める','work'],['breath','呼吸を整える','do','meditate'],['stretch','ストレッチをする','do','stretch'],['read','本を読む','do','read'],['bath','入浴する','do','shower']]
 };
 const QS_CH=[
  {id:'exam',n:'試験前の7日間',days:7,t:'仕事（勉強）の区切り3回・睡眠の質の平均70以上・倒れない'},
