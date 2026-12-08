@@ -41,13 +41,18 @@ async function mechanisms(page, root) {
   const hd = await page.evaluate(() => {
     const at = (sel, a) => { const e = document.querySelector(sel); return e ? e.getAttribute(a) : null; };
     let ld = null; try { ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent); } catch (e) {}
-    return { title: document.title, desc: at('meta[name="description"]', 'content'), canonical: at('link[rel="canonical"]', 'href'), ogTitle: at('meta[property="og:title"]', 'content'), ogImage: at('meta[property="og:image"]', 'content'), card: at('meta[name="twitter:card"]', 'content'), ld, share: !!document.getElementById('btnShare'), hook: !!window.__hmbs };
+    return { title: document.title, desc: at('meta[name="description"]', 'content'), canonical: at('link[rel="canonical"]', 'href'), ogTitle: at('meta[property="og:title"]', 'content'), ogImage: at('meta[property="og:image"]', 'content'), card: at('meta[name="twitter:card"]', 'content'), ld, share: !!document.getElementById('btnShare'), hook: !!window.__hmbs,
+      /* AGENTS.md の8：担当ごとの読み込み区画と、Claude の区画のファイル（消えると「データについて」タブや睡眠のモデルが止まる） */
+      sections: ['ChatGPT', 'Perplexity', 'Claude', 'Muse'].every(n => document.documentElement.outerHTML.indexOf('<!-- ' + n + ' additions') >= 0),
+      claude: typeof abHTML === 'function' && typeof slPanelHTML === 'function' && typeof rgIdx === 'function' &&
+        /* 2026-12-08 の大刷新：上の欄・目標・図鑑・因果の内訳 */ typeof hzRender === 'function' && typeof qsTabHTML === 'function' && typeof dcPanelHTML === 'function' && typeof czRows === 'function' && !!document.getElementById('hero') };
   });
   const img = hd.ogImage && hd.ogImage.indexOf(PAGE) === 0 ? imageSize(path.join(root, hd.ogImage.slice(PAGE.length))) : null;
   const m = {
     title: /Human Mind-Body Simulator/.test(hd.title || ''), description: (hd.desc || '').length >= 50, canonical: hd.canonical === PAGE, ogTitle: !!hd.ogTitle,
     ogImage: !!img && img[0] === 1200 && img[1] === 630, twitterCard: hd.card === 'summary_large_image',
-    structuredData: !!hd.ld && hd.ld['@type'] === 'VideoGame' && hd.ld.url === PAGE && !!hd.ld.name, shareButton: hd.share, hook: hd.hook
+    structuredData: !!hd.ld && hd.ld['@type'] === 'VideoGame' && hd.ld.url === PAGE && !!hd.ld.name, shareButton: hd.share, hook: hd.hook,
+    sections: hd.sections, claudeScripts: hd.claude
   };
   m.ok = Object.keys(m).every(k => m[k]);
   return m;
