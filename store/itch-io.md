@@ -8,7 +8,7 @@ itch.io にこのゲームのページを作り、開発の費用を投げ銭で
 - **B. Claude に操作してもらう**：パソコンで Claude デスクトップアプリ（Mac・Windows）を開いたまま、新しいタスクを始めて下の文を送る（スマホの Claude から送っても、デスクトップアプリが開いていれば動く）。itch.io が内蔵ブラウザに開いたら、自分でログインする（Chrome などで itch.io にログイン済みなら「Import cookies」で取り込める）。パスワードはチャットに書かない。GitHub の Secret の登録（下の1）は、自分で行う。毎日の自動更新（クラウドで動くスケジュールタスク）からは、このブラウザは使えない。
 
 ```
-https://github.com/kaisetu/human-mind-body-simulator/blob/main/store/itch-io.md を読んで、そのとおりに itch.io に「Human Mind-Body Simulator」のページ（URL は https://kaisetu.itch.io/human-mind-body-simulator）を作って設定してください。支払い・受け取り・税の設定には触らないでください。保存する前に、変える項目を一覧で見せてください。
+https://github.com/kaisetu/human-mind-body-simulator/blob/main/store/itch-io.md を読んで、そのとおりに itch.io に「Human Mind-Body Simulator」のページ（URL は https://kaisetu.itch.io/human-mind-body-simulator）を作って設定してください。支払い・受け取り・税の設定には触らないでください。保存する前に、変える項目を一覧で見せてください。作業のあと、手順書の8（store/itch-io-revenue.md）のとおりに、収益を受け取れる状態かを見て確かめ（設定は変えない）、結果を教えてください。
 ```
 
 ## 0. ページを作る（下書き）
@@ -107,3 +107,7 @@ Human Mind-Body Simulator is out: body, brain and mind in one browser sim
 ```
 It is updated almost every day. Ideas and corrections to the models are welcome in the comments.
 ```
+
+## 8. 収益を受け取れるかの確認（見るだけ。設定は変えない）
+
+作業のあとに、`store/itch-io-revenue.md` の項目を見て確かめる。支払い・受け取り・税の設定は変えない。
