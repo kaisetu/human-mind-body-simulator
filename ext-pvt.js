@@ -9,7 +9,7 @@ function pvNights(){return clamp(Math.floor((S.min-300)/DAY),0,7)}
 function pvDebt(){let t=0;for(const s of S.sleepHist)if(S.min-s.m<7*DAY)t+=s.tot;if(S.asleep&&S.napUntil===null)t+=S.min-S.sleepStart;return Math.max(0,7.5*pvNights()-t/60)} /* 眠っている最中の睡眠も数える（明け方の見かけの不足を避ける） */
 function pvAcute(){return clamp((50-alertness())/45,0,1)}
 function pvChronic(){return clamp(0.03*pvDebt(),0,0.7)}
-function pvLoad(){return clamp(pvAcute()+pvChronic(),0,1)}
+function pvLoad(){return clamp(pvAcute()+pvChronic()+(typeof cfPvMod==='function'?cfPvMod():0),0,1)} /* カフェインの体質・離脱の補正（ext-caffeine.js。なければ 0） */
 function pvSelf(){return clamp(pvAcute()*1.1+0.2*pvChronic(),0,1)} /* 本人の眠気の自覚：睡眠不足の積み重ねは軽く見積もる（Van Dongen ほか 2003） */
 function pvRun(n,manual){
  const P=S.pv;if(!P||S.asleep)return false;
