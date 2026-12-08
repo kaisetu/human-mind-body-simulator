@@ -5,6 +5,11 @@
    グレリン+28%・レプチン-18%・空腹感+24%。ここでは睡眠の不足（ext-pvt.js の pvDebt）や前の夜の短さに応じて、
    起きている間の空腹の進みを最大2割速める（簡略化したモデル）。診断や助言ではありません。 */
 const CZ_NAME={focus:'集中',mood:'気分',stress:'ストレス'};
+/* 拡張モデルからの影響（目安）：各拡張が czReg(k=>[[名前, 目標への寄与（点）],…]) で登録する（k は 'focus'・'mood'・'stress'）。
+   基本モデルの内訳とは別に表示し、「なぜ？」の上位（czTop）にも出る。エラーや数でない値は無視する。 */
+const CZ_EXT=[];
+function czReg(f){CZ_EXT.push(f)}
+function czExt(k){const o=[];for(const f of CZ_EXT){try{const r=f(k);if(r)for(const x of r)if(x&&isFinite(x[1])&&Math.abs(x[1])>=0.05)o.push(x)}catch(e){}}return o}
 function czRows(k){
  const sk=typeof sick==='function'&&sick();
  if(k==='focus'){
@@ -24,7 +29,7 @@ function czTarget(k){const r=czRows(k);let t=r.base;for(const x of r.rows)t+=x[1
 function czTop(n){
  const all=[];
  for(const k of ['focus','mood','stress']){if(k==='focus'&&S.asleep)continue;
-  for(const x of czRows(k).rows){const bad=k==='stress'?x[1]:-x[1];if(Math.abs(x[1])>=2)all.push({k:k,v:CZ_NAME[k],lab:x[0],d:x[1],bad:bad})}}
+  for(const x of czRows(k).rows.concat(czExt(k))){const bad=k==='stress'?x[1]:-x[1];if(Math.abs(x[1])>=2)all.push({k:k,v:CZ_NAME[k],lab:x[0],d:x[1],bad:bad})}}
  const b=all.filter(x=>x.bad>0).sort((a,c)=>c.bad-a.bad);
  return(b.length?b:all.sort((a,c)=>Math.abs(c.d)-Math.abs(a.d))).slice(0,n);
 }
@@ -49,8 +54,11 @@ panel(t){
   const r=czRows(k),rows=r.rows.filter(x=>Math.abs(x[1])>=0.5).sort((a,c)=>Math.abs(c[1])-Math.abs(a[1]));
   const cur=Math.round(S[k]),tg=Math.round(czTarget(k));
   let b='<div class="li sub">いま '+cur+'。体の基本モデルでは '+tg+' に向かって'+(tg>cur+1?'上がって':tg<cur-1?'下がって':'落ち着いて')+'います（基準 '+r.base+'）。</div>';
-  b+=rows.map(x=>{const good=k==='stress'?x[1]<0:x[1]>0,w=Math.min(100,Math.abs(x[1])*3.3);
-   return '<div class="cz-row"><span>'+x[0]+'</span><span class="cz-bar"><i style="width:'+w+'%;background:'+(good?'#2a9d8f':'#e76f51')+'"></i></span><b>'+czFmt(x[1])+'</b></div>'}).join('')||'<div class="li sub">大きく効いているものはありません。</div>';
+  const rw=x=>{const good=k==='stress'?x[1]<0:x[1]>0,w=Math.min(100,Math.abs(x[1])*3.3);
+   return '<div class="cz-row"><span>'+x[0]+'</span><span class="cz-bar"><i style="width:'+w+'%;background:'+(good?'#2a9d8f':'#e76f51')+'"></i></span><b>'+czFmt(x[1])+'</b></div>'};
+  b+=rows.map(rw).join('')||'<div class="li sub">大きく効いているものはありません。</div>';
+  const ex=czExt(k).filter(x=>Math.abs(x[1])>=0.5).sort((a,c)=>Math.abs(c[1])-Math.abs(a[1]));
+  if(ex.length)b+='<div class="li sub">ほかのしくみから（目安。目標に足した寄与）</div>'+ex.map(rw).join('');
   if(k==='focus'&&S.asleep)b='<div class="li sub">眠っている間は集中は下がり、目覚めると上の式で戻ります。</div>'+b;
   h+=xpanel('なぜ？ '+CZ_NAME[k]+'の内訳',b);
  }

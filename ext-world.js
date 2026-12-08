@@ -23,7 +23,7 @@ step(dt){
 }});
 /* 予測と世界モデル（簡略化）：身体・外界・他者の変化を予測し、予測誤差を驚きと学習に反映する。
    出典：K. Friston, “The free-energy principle: a unified brain theory?” (2010)。
-   他者の気分の予測は、心の理論の考え方に基づく簡略化（C. D. Frith & U. Frith, “The social brain”, 2007）。
+   他者の気分の予測は、心の理論の考え方に基づく簡略化（C. D. Frith, “The social brain?”, Phil Trans R Soc B 362:671-678 (2007)）。
    数値・係数はゲーム用の模擬値であり、医学的な値ではない。 */
 extReg({name:'pw',defaults(){return{predTemp:8,predWeather:'晴れ',predMood:60,errTemp:0,errMood:0,surprise:0,last:-9999,log:[],predNpc:{miki:60,taka:55,haru:62},errNpc:{miki:0,taka:0,haru:0}}},
 step(dt){
