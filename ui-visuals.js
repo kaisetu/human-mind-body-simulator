@@ -68,3 +68,49 @@ function init(){
  if(typeof requestAnimationFrame==='function'){const f=t=>{drawEEG(t);requestAnimationFrame(f)};requestAnimationFrame(f)}
 }
 init();
+/* ==== 全身の肉体フィギュア（開始画面の左列先頭に表示） ====
+   使い方: この内容を ui-visuals.js の末尾にそのまま追加し、
+   ui.js の render() 内の `drawBrain();drawChart();` を
+   `drawBrain();drawChart();drawBody();` に変える。
+   index.html は変更しない（パネルはJSで #colA の先頭に差し込む）。
+   確認済み（2026-12-04 15:57 JST）: ui.js / ui-visuals.js は open PR #7〜#14 のどれも触っていない。
+   ui-visuals.js 現行 5,133B + 本追加 約2.6KB = 約7.8KB（上限10,240B内）。ui.js は1行追加のみ。 */
+(function(){
+ var col=document.getElementById('colA');
+ if(!col||document.getElementById('bodyFig'))return;
+ var d=document.createElement('div');d.className='panel';
+ d.innerHTML='<h2>全身の肉体</h2><canvas id="bodyFig" width="600" height="320"></canvas><div class="li sub">部位の色は今の状態の目安です（数値は模擬値）。頭=眠気・集中、胸=心拍・ストレス、腹=空腹・水分、腕と脚=疲労・体力、輪郭=痛み。</div>';
+ col.insertBefore(d,col.firstChild);
+})();
+function drawBody(){
+ var c=$('bodyFig');if(!c||!c.getContext||!S)return;var x=c.getContext('2d');if(!x)return;
+ var W=600,H=320;x.clearRect(0,0,W,H);x.fillStyle='#0e161e';x.fillRect(0,0,W,H);
+ var cx=215;
+ var pain=clamp(((S.ph&&S.ph.pain)||0)/100,0,1);
+ var slp=clamp(S.sleepPressure/100,0,1),foc=clamp(S.focus/100,0,1);
+ var hrN=clamp((S.hr-45)/70,0,1),str=clamp(S.stress/100,0,1);
+ var hun=clamp(S.hunger/100,0,1),hyd=clamp((S.hydration==null?60:S.hydration)/100,0,1);
+ var fat=clamp(S.fatigue/100,0,1),sta=clamp(S.stamina/100,0,1);
+ function glow(px,py,r,col,a){var g=x.createRadialGradient(px,py,1,px,py,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');x.globalAlpha=Math.min(.95,a);x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill();x.globalAlpha=1;}
+ function limb(px,py,ang,len,w){x.save();x.translate(px,py);x.rotate(ang);x.beginPath();x.rect(-w/2,0,w,len);x.fill();x.stroke();x.restore();}
+ var base=S.asleep?'#1b2836':'#22364a';
+ x.fillStyle=base;x.strokeStyle=pain>.35?'#e76f51':'#3b5368';x.lineWidth=2+Math.round(pain*2);
+ x.beginPath();x.arc(cx,54,30,0,Math.PI*2);x.fill();x.stroke();
+ x.beginPath();x.ellipse(cx,142,54,60,0,0,Math.PI*2);x.fill();x.stroke();
+ limb(cx-58,102,.28,86,17);limb(cx+58,102,-.28,86,17);
+ limb(cx-26,192,.07,102,20);limb(cx+26,192,-.07,102,20);
+ glow(cx,54,44,'#9b5de5',.15+slp*.75);
+ glow(cx,54,30,'#4cc9f0',foc*.35);
+ glow(cx-15,122,26,'#e63946',.25+hrN*.7);
+ glow(cx,142,62,'#f4a261',str*.3);
+ glow(cx+13,163,24,'#ffd166',hun*.55);
+ glow(cx+13,163,30,'#4895ef',(1-hyd)*.4);
+ glow(cx-78,150,26,'#e76f51',fat*.5);glow(cx+78,150,26,'#e76f51',fat*.5);
+ glow(cx-32,250,30,'#7bd88f',sta*.3);glow(cx+32,250,30,'#7bd88f',sta*.3);
+ var pulse=1+Math.sin(Date.now()/(300/Math.max(.3,hrN+.3)))*.15;
+ x.fillStyle='#ff5d73';x.beginPath();x.arc(cx-15,122,7*pulse,0,Math.PI*2);x.fill();
+ if(S.asleep){x.fillStyle='#9b5de5';x.font='bold 20px sans-serif';x.fillText('Zzz',cx+38,40);}
+ x.font='12px sans-serif';
+ var rows=[['頭部','眠気 '+Math.round(S.sleepPressure)+' / 集中 '+Math.round(S.focus)],['心臓','心拍 約'+Math.round(S.hr)+' / ストレス '+Math.round(S.stress)],['腹部','空腹 '+Math.round(S.hunger)+' / 水分 '+Math.round(S.hydration==null?60:S.hydration)],['腕・脚','疲労 '+Math.round(S.fatigue)+' / 体力 '+Math.round(S.stamina)],['全身','痛み '+Math.round((S.ph&&S.ph.pain)||0)+' / 健康 '+Math.round(S.health)]];
+ for(var i=0;i<rows.length;i++){x.fillStyle='#8fa3b5';x.fillText(rows[i][0],400,86+i*34);x.fillStyle='#cfe3f2';x.fillText(rows[i][1],400,102+i*34);}
+}
