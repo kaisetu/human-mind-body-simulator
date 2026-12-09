@@ -9,6 +9,13 @@ function doAction(id,auto){
  return true;
 }
 const STYLES={empathy:'共感してもらう',consult:'相談する',chat:'雑談する',debate:'意見をぶつける'};
+/* 意図の読み違え（簡略化）：睡眠不足・疲労・ストレスが強いと、相手の好意的な言葉を冷たく感じ取りやすくなる。
+   出典：van der Helm E, Gujar N, Walker MP (2010) "Sleep deprivation impairs the accurate recognition of human emotions", Sleep 33(3):335-342. doi: 10.1093/sleep/33.3.335（PubMed PMID 20337191 で 2026-12-04 に確認）。
+   睡眠不足は喜び・怒りの表情の正確な読み取りを鈍らせ、一晩の回復睡眠で改善する。しきい値・重み・確率はゲーム用の模擬値であり、医学的な値ではない。 */
+function dlgStrain(){
+ const s1=Math.max(0,S.sleepPressure-70)/30,s2=Math.max(0,S.fatigue-60)/40,s3=Math.max(0,S.stress-60)/40;
+ return clamp(s1*0.5+s2*0.3+s3*0.2,0,1);
+}
 const REPLY={
  miki:{ok:['「それ、わかるよ。話してくれてありがとう」','「大丈夫、ちゃんと味方だよ」','「ふふ、それ最高だね」'],ng:['「ごめん、ちょっと今余裕なくて…」','「うーん、そうは思わないかな」']},
  taka:{ok:['「なるほど、その視点は参考になります」','「じゃあ一緒に進めましょう」','「それは助かります」'],ng:['「今は手一杯で…また後で」','「それは少し違うんじゃないですか」']},
@@ -19,9 +26,13 @@ function talk(k,style,auto){
  let p=0.55+(n.aff-50)/200+(S.mood-50)/300-S.stress/400-(S.focus<30?0.1:0);
  if(style==='chat')p+=0.1;if(style==='debate')p-=0.15;if(style==='consult')p+=(n.trust-50)/150;if(style==='empathy')p+=0.05;
  const ok=rnd()<clamp(p,0.1,0.95);
+ const misread=ok&&rnd()<dlgStrain()*0.35;/* 心身の負担が大きいほど、好意的な返事を読み違えやすい。読み違えても好意自体は受け取るため、上昇は小さいまま（通常の好意的な返事より薄いプラス）で、ペナルティにはしない */
  const line=(ok?REPLY[k].ok:REPLY[k].ng);const text=line[Math.floor(rnd()*line.length)];
- if(ok){n.aff=clamp(n.aff+(style==='chat'?4:3));n.trust=clamp(n.trust+(style==='consult'?5:2));S.mood=clamp(S.mood+8);S.stress=clamp(S.stress-8);S.anxiety=clamp(S.anxiety-(style==='consult'?10:5));S.dopamine=clamp(S.dopamine+3);
-  lg('soc',d.name+'（'+d.role+'）と'+STYLES[style]+'：'+text);remember('talk',d.name+'との会話が良かった',0.5)}
+ if(ok){
+  if(misread){n.aff=clamp(n.aff+1);n.trust=clamp(n.trust+1);S.mood=clamp(S.mood+3);S.stress=clamp(S.stress-3);S.anxiety=clamp(S.anxiety-2);S.dopamine=clamp(S.dopamine+1);
+   lg('warn',d.name+'（'+d.role+'）と'+STYLES[style]+'：'+text+'（疲れているせいか、言葉の裏を読み違えた気がする）');remember('talk',d.name+'との会話で言葉の裏を読み違えた気がした',-0.2)}
+  else{n.aff=clamp(n.aff+(style==='chat'?4:3));n.trust=clamp(n.trust+(style==='consult'?5:2));S.mood=clamp(S.mood+8);S.stress=clamp(S.stress-8);S.anxiety=clamp(S.anxiety-(style==='consult'?10:5));S.dopamine=clamp(S.dopamine+3);
+   lg('soc',d.name+'（'+d.role+'）と'+STYLES[style]+'：'+text);remember('talk',d.name+'との会話が良かった',0.5)}}
  else{n.aff=clamp(n.aff-(style==='debate'?4:2));S.mood=clamp(S.mood-4);S.stress=clamp(S.stress+4);
   lg('warn',d.name+'（'+d.role+'）と'+STYLES[style]+'：'+text);remember('talk',d.name+'との会話がうまくいかなかった',-0.4)}
  S.lastSocial=S.min;S.curAct='talk';S.counts.talk=(S.counts.talk||0)+1;
@@ -55,6 +66,7 @@ function monologue(){
  const t=[];
  if(sick())t.push('体がだるい。熱っぽくて何もしたくない。');
  if(S.sleepPressure>80)t.push('まぶたが重い。頭が回らない。');
+ if(dlgStrain()>0.6)t.push('疲れていて、人の言葉の裏が読めない気がする。');
  if(S.hunger>70)t.push('お腹が鳴っている。食べ物のことばかり考えてしまう。');
  if(S.hydration<30)t.push('喉がカラカラだ。');
  if(S.stress>65)t.push('やることが重なって息が詰まる。');
