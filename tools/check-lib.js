@@ -45,7 +45,8 @@ async function mechanisms(page, root) {
       /* AGENTS.md の8：担当ごとの読み込み区画と、Claude の区画のファイル（消えると「データについて」タブや睡眠のモデルが止まる） */
       sections: ['ChatGPT', 'Perplexity', 'Claude', 'Muse'].every(n => document.documentElement.outerHTML.indexOf('<!-- ' + n + ' additions') >= 0),
       claude: typeof abHTML === 'function' && typeof slPanelHTML === 'function' && typeof rgIdx === 'function' &&
-        /* 2026-12-08 の大刷新：上の欄・目標・図鑑・因果の内訳 */ typeof hzRender === 'function' && typeof qsTabHTML === 'function' && typeof dcPanelHTML === 'function' && typeof czRows === 'function' && !!document.getElementById('hero') };
+        /* 2026-12-08 の大刷新：上の欄・目標・図鑑・因果の内訳 */ typeof hzRender === 'function' && typeof qsTabHTML === 'function' && typeof dcPanelHTML === 'function' && typeof czRows === 'function' && !!document.getElementById('hero') &&
+        /* 2026-12-08：カフェインの耐性と離脱・睡眠慣性・因果の登録窓口 */ typeof cfWd === 'function' && typeof siNow === 'function' && typeof czReg === 'function' };
   });
   const img = hd.ogImage && hd.ogImage.indexOf(PAGE) === 0 ? imageSize(path.join(root, hd.ogImage.slice(PAGE.length))) : null;
   const m = {
