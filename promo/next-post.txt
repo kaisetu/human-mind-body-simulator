@@ -1,4 +1,4 @@
 # この下の文が main に入ると、GitHub の Secret を登録した SNS（Bluesky・Mastodon・Misskey・Discord）に投稿されます。
 # 「#」で始まる行は投稿されません。書き方の決まりは promo/README.md。
-大きく刷新しました。開いてすぐ全身と脳の活動が見え、集中や気分を動かしている原因を「なぜ？」で表示。毎日の目標、数日間のチャレンジ、体と脳の現象を集める発見図鑑も追加。 #HumanMindBodySimulator
+運動で筋グリコーゲンと乳酸が動き、眠ると記憶が整理される。運動のエネルギー代謝と、睡眠中の記憶の固定（簡略化したモデル）を追加しました。 #HumanMindBodySimulator
 https://kaisetu.github.io/human-mind-body-simulator/
