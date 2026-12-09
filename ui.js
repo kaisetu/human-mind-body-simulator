@@ -55,7 +55,7 @@ function render(){
  for(let i=0;i<4;i++){const b=$('sp'+i);if(b)b.className=S.speed===i?'on':''}
  for(const k of ['easy','normal','hard']){const b=$('df_'+k);if(b)b.className=S.diff===k?'on':''}
  const ab=$('autoBtn');if(ab){ab.className=S.auto?'on':'';ab.textContent='自律モード '+(S.auto?'ON':'OFF')}
- drawBrain();drawChart();
+ drawBrain();drawChart();drawBody();
 }
 function uiAct(id){doAction(id,false);render()}
 function uiTalk(k,s){talk(k,s,false);render()}
