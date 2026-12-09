@@ -3,7 +3,7 @@
    供給が需要に追いつかないとき（脱水・低酸素・低血圧など）は「脳のぼんやり感」が上がる。
    需要は脳シミュ（ext-snn-core.js）が読めないときは覚醒・集中からの推定に切り替える。
    出典：Roy & Sherrington (1890) J Physiol「脳の血流調節」；Attwell ほか (2010) Nature 468:232-243
-   「グリアと神経による脳血流の制御」；Iadecola (2017) Nat Rev Neurosci 18:521-535「神経血管ユニット」。
+   「グリアと神経による脳血流の制御」；Iadecola (2017) Neuron 96:17-42「神経血管ユニット（The neurovascular unit coming of age）」（書誌は2026-12-09にClaudeが訂正）。
    係数（12Hz=需要1倍、血流の上限+40%、追従の速さなど）はゲーム用。簡略化したモデル。診断や助言ではありません。
    index.html への組み込みは、index.html に触れている open PR（#7・#9）の解消と、
    ext-snn-core.js の読み込み復旧（pr-body-index-restore.md）の後に行う。 */

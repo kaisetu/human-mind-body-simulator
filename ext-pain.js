@@ -9,13 +9,14 @@
    ピーク、5〜7日で消失（Gulick & Kimura 1996）；慢性痛は IASP の定義（3か月以上続く痛み）を簡略化。
    係数（しきい値・重みなど）はゲーム用。簡略化したモデル。診断や助言ではありません。
    index.html への組み込みは、index.html に触れている open PR（#7・#9・#20）の解消後に行う。 */
-extReg({name:'pn',defaults(){return{head:0,sore:0,load:0,exAt:-99999,chronic:0,logDay:0,maxHead:0,maxSore:0,maxChr:0,day:1}},
+extReg({name:'pn',defaults(){return{head:0,sore:0,load:0,cond:0,exAt:-99999,chronic:0,logDay:0,maxHead:0,maxSore:0,maxChr:0,day:1}},
 step(dt){
  const Y=S.pn;if(!Y)return;
  const P=S.ph||{};
  const d=dayNo();
  if(d!==Y.day){Y.maxHead=0;Y.maxSore=0;Y.maxChr=0;Y.day=d}
  const sp=S.sleepPressure||0,st=S.stress||0,fa=S.fatigue||0;
+ Y.cond=(Y.cond||0)*Math.pow(0.5,dt/(21*1440)); /* 運動への慣れは運動をやめると半減期21日で薄れる（ゲーム用） */
  const hyd=S.hydration==null?60:S.hydration,deh=Math.max(0,60-hyd);
  const infl=P.inflam||0;
  /* 頭痛の目安：睡眠不足・ストレス・脱水・炎症が重なると上がる（緊張型頭痛の目安） */
@@ -39,22 +40,24 @@ step(dt){
 },
 onAction(id){
  const Y=S.pn;if(!Y)return;
- const addLoad=amt=>{
-  const old=Y.load,next=clamp(old+amt,0,100),inc=next-old;
-  /* 連続運動でDOMSの起点を毎回リセットしない。既存負荷と追加分で起点を重み付けする */
-  if(old<=0||Y.exAt<0||S.min-Y.exAt>168*60)Y.exAt=S.min;
+ /* 繰り返し効果（2026-12-09 Claude）：運動を続けているほど、同じ運動でも筋肉痛が起きにくい（McHugh 2003）。
+    毎日運動する自律モードで筋肉痛が常に最大になる不具合を直した。前の負荷は半減期2日で減ってから足し、足す量は慣れ cond で減らす。 */
+ const addLoad=(amt,fit)=>{
+  const gap=Y.exAt>-9999?Math.max(0,(S.min-Y.exAt)/1440):99;
+  const old=Y.load*Math.pow(0.5,gap/2),inc=clamp(old+amt*(1-(Y.cond||0)),0,100)-old;
+  if(old<=0.5||Y.exAt<0||S.min-Y.exAt>168*60)Y.exAt=S.min;
   else if(inc>0)Y.exAt=(Y.exAt*old+S.min*inc)/(old+inc);
-  Y.load=next;
+  Y.load=old+inc;Y.cond=Math.min(0.85,(Y.cond||0)+fit);
  };
- if(id==='exercise')addLoad(40);
- if(id==='walk')addLoad(8);
+ if(id==='exercise')addLoad(40,0.3);
+ if(id==='walk')addLoad(8,0.03);
 },
 panel(t){
  if(t!=='physio')return '';
  const Y=S.pn;if(!Y)return '';
  const total=Math.round(Math.max(Y.head,Y.sore,Y.chronic));
- const cards='<div class="cards">'+xcard('頭痛の目安',Math.round(Y.head),'睡眠不足・ストレス・脱水で上がる')+xcard('筋肉痛',Math.round(Y.sore),'運動の1〜3日後に最も強い')+xcard('慢性痛の目安',Math.round(Y.chronic),'負担が続くとゆっくり上がる')+xcard('痛み（最も強いもの）',total,'今日の最大 頭痛 '+Math.round(Y.maxHead)+'／筋肉痛 '+Math.round(Y.maxSore))+'</div>';
- const note='<div class="li sub">頭痛は緊張型頭痛（ICHD-3）の目安、筋肉痛は遅発性筋肉痛（運動後24〜72時間でピーク、5〜7日で消失）の目安、慢性痛は長引く痛みの目安です。係数はゲーム用で、簡略化したモデルです。診断や助言ではありません。</div>';
+ const cards='<div class="cards">'+xcard('頭痛の目安',Math.round(Y.head),'睡眠不足・ストレス・脱水で上がる')+xcard('筋肉痛',Math.round(Y.sore),'運動の1〜3日後に最も強い')+xcard('慢性痛の目安',Math.round(Y.chronic),'負担が続くとゆっくり上がる')+xcard('運動への慣れ',Math.round((Y.cond||0)*100)+'%','続けるほど筋肉痛が起きにくい')+xcard('痛み（最も強いもの）',total,'今日の最大 頭痛 '+Math.round(Y.maxHead)+'／筋肉痛 '+Math.round(Y.maxSore))+'</div>';
+ const note='<div class="li sub">頭痛は緊張型頭痛（ICHD-3）の目安、筋肉痛は遅発性筋肉痛（運動後24〜72時間でピーク、5〜7日で消失）の目安、慢性痛は長引く痛みの目安です。運動を続けていると同じ運動でも筋肉痛が起きにくくなります（繰り返し効果：McHugh 2003。ゲームでは最大85%減）。係数はゲーム用で、簡略化したモデルです。診断や助言ではありません。</div>';
  return xpanel('痛みの内訳（頭痛・筋肉痛・慢性痛）',cards+note);
 }});
 /* ほかのモジュールから読むための窓口（将来、集中・疲労・睡眠への配線に使う）。いまは表示と記録だけ。 */

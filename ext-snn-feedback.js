@@ -14,11 +14,13 @@
    clamp() の上下限は main の定義（engine.js:2、既定で0〜100）のため明示しない（既存モジュールと同じ書き方）。
    snnRun は内部で rec を直近500msに刈り込み、bins は200上限のため、バッファ肥大の心配はない。 */
 const SFB_REG=['sen','thal','pfc','par','dmn','lim','mot'];
+/* 2026-12-09（Claude）：脳シミュを動かす間隔を5分→15分にして処理を約1/3に（20日分で約15秒→約5秒）。1回の反映を3倍にし、1ゲーム時間あたりの強さは変えない */
+const SFB_EVERY=15,SFB_K=SFB_EVERY/5;
 extReg({name:'sfb',defaults(){return{thal:0,pfc:0,dmn:0,lim:0,sen:0,par:0,mot:0,rate:0,lz:0,lzState:'',lastMin:-9999,loggedLow:0}},
 init(){const F=S.sfb;if(F&&F.lastMin<0)F.lastMin=S.min},
 step(dt){
  const F=S.sfb;if(!F)return;
- if(S.min-F.lastMin<5||typeof SNN==='undefined'||typeof snnRun!=='function'||SNN.pause)return;
+ if(S.min-F.lastMin<SFB_EVERY||typeof SNN==='undefined'||typeof snnRun!=='function'||SNN.pause)return;
  F.lastMin=S.min;
  try{if(!SNN.ready)snnBuild();snnRun(120)}catch(e){return}
  const R=SNN.rate;if(!R)return;
@@ -28,9 +30,9 @@ step(dt){
  F.rate=n?s/n:0;
  if(!S.asleep){
   /* 視床の発火率 → 覚醒度。6Hz付近を中立とし、そこからのずれを小さく戻す（1回あたり最大±0.5） */
-  S.arousal=clamp(S.arousal+clamp((F.thal-6)*0.25,-0.5,0.5));
+  S.arousal=clamp(S.arousal+clamp((F.thal-6)*0.25,-0.5,0.5)*SFB_K);
   /* DMN優位 → 集中が漂い、意識の流れの温度が上がる。PFC優位 → 集中が戻る（1回あたり最大±0.4） */
-  S.focus=clamp(S.focus-clamp((F.dmn-F.pfc)/12,-1,1)*0.4);
+  S.focus=clamp(S.focus-clamp((F.dmn-F.pfc)/12,-1,1)*0.4*SFB_K);
  }
  /* 最新の摂動テストの複雑さ lz（いまの状態で測ったもの） */
  if(S.sn&&S.sn.pci&&typeof snnStateName==='function'){
