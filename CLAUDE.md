@@ -4,11 +4,11 @@
 
 ## 開発のしかた
 
-- Perplexity は調べものと新しい仕組みを main に直接 push、ChatGPT はテスト・修正・組み込みをプルリクエストで出し、チェック後にマージ、muse は新しいファイル1つずつのプルリクエスト（`MUSE.md`）。Claude は毎日の更新で、前回からの push の確認、提案の取り込み、マージ済みの muse のファイルの読み込み（Muse additions 区画）と出典の記録、自分で考えた改良を行う。目標は「人体と意識の完全な再現をめざし、脳の再現を試みることで意識の再現にいたる」こと。
+- ほかの AI（muse・ChatGPT・Perplexity）は `ai/名前-…` のブランチとプルリクエストで出し、自分ではマージしない（muse の決まりは `MUSE.md`）。2026-12-08 から、プルリクエストの統合（確かめてマージし、index.html のその AI の区画で読み込む）は Claude の毎日の更新の担当。Claude は毎日の更新で、前回からの変更の確認、プルリクエストの統合、提案の取り込み、出典の記録、自分で考えた改良を行う。目標は「人体と意識の完全な再現をめざし、脳の再現を試みることで意識の再現にいたる」こと。
 - 作業の前に必ず `git fetch` で最新の main を取り込み、push の直前にもう一度取り込んで rebase する。ぶつかったら、ほかの AI の変更を残して自分の変更を合わせる。
 - コミットの作者が `kaisetu` のものは Perplexity・ChatGPT・muse（ブランチ `ai/名前-…` でわかる）、`Claude` のものは Claude。毎日の更新の件名は「毎日の更新：」で始める。Perplexity も同じ件名を使うので、前回の毎日の更新は `git log --author=Claude` で探し、そのあとの作者が Claude でないコミットを確認する。
 - ほかの AI が `index.html` を書きかえると、共有カード・構造化データ・`ext-share.js`・`ext-check.js` の script タグ・Claude additions の区画が消えることがある。`node tools/check.js` の `mechanisms`（`sections`・`claudeScripts` も）に false があれば戻す（AGENTS.md の4・8）。
-- 開いているプルリクエスト（ChatGPT など）が扱っている箇所には手を付けない。
+- 統合しない開いているプルリクエストと、PR のない `ai/*` ブランチが扱っている箇所には手を付けない。肉体フィギュアの2案（PR #38・#39）は kaisetu さんが選ぶまでマージしない。
 - `ROADMAP.md` は Perplexity の計画（次にやること・出典・わかっている問題）。Claude が項目に取り組んだら「終わったこと」に移す。
 
 ## 公開先と CI
@@ -37,22 +37,14 @@
 - `node tools/check.js`：スマホ縦画面で、全部のタブ・手動の行動・会話・速さ・自律モード7日・セーブとロード・シェア・リセットを操作し、エラーと状態の NaN を調べる（`ok: true` なら合格）。`--size=1280x800`・`--days=30`・`--seed=1`・`--shots=フォルダ`・`--url=` が使える。
 - `node tests/playwright-smoke.cjs`（ChatGPT の CI と同じ。先に `python3 -m http.server 4173 --bind 127.0.0.1` を動かす）。
 - バランスを変えたときは `node tools/check.js --seed=1 --days=30` の `auto`（気分・健康・ストレス・お金・倒れた回数など）を変更前（`git archive` で取り出す）と複数シードの平均で比べる。
-- 10KB の確認：`find . -type f -size +10240c -not -path './.git/*' -not -path './store/*.png' -not -path './store/*.jpg'` が何も出さないこと。
+- 10KB の確認：`find . -type f -size +10240c -not -path './.git/*' -not -path './store/*.png' -not -path './store/*.jpg' -not -path './store/*.webp'` が何も出さないこと。
 - 調べものは、まず WebSearch で一次資料を探し、読むページを絞る（StatPearls が読めないときは PMC の論文ページ）。
 - 改良を1〜3個終えるごとに確かめ、最新を取り込んでからコミットして push する（途中で枠が尽きても残る）。1回に合わせて5件以上が目標。push の確認と提案の取り込みを先にこなす。
 - 新しいコンテンツ（出典つき）2件以上と設計の見直しは毎回行う。
 
-## コードの地図（grep の目印）
+## コードの地図
 
-- `index.html`：head の `<!-- 共有カードと検索エンジン向けの説明`、`<header>`（`#clock`・`#emo`・速さ `#sp0`〜`#sp3`・`#autoBtn`・難易度・セーブ・ロード・リセット・`#busy`）、`#tabs`、`#mainSim`（`#colA` 身体・ホルモン・脳と精神・性格、`#colC` 行動・人間関係・脳活動マップ・推移、`#colR` ログ・診断・目標・実績・日次サマリー・記憶・睡眠記録）、`#tab_…`、script タグ
-- `engine.js`：`function newState`、時間 `hour`・`dayNo`・`fmt`、`circ`、`alertness`、`emotion`、睡眠の二過程モデル `slL`・`slH`・`sleepStage`・`startSleep`・`wake`（質の式）、`stFloor`、`collapse`、実績 `const ACHS`、`dailySummary`
-- `engine-sim.js`：`function step`（`sleepStep`・`awakeStep`・`common`）、出来事 `const EVENTS`・`maybeEvent`、`advance`、`npcAvail`
-- `engine-actions.js`：行動 `const ACT`（n 名前・dur 分・ok 条件・do 効果・sc 自律モードの点数と理由）、`MANUAL_ORDER`
-- `engine-dialogue.js`：`ACT_JP`、`doAction`、会話 `REPLY`・`talk`・`autoTalk`、自律 `autoDecide`、`monologue`、`diagList`、保存 `save`・`load`・`reset`
-- `ui.js`：`render`、`renderActions`、ボタンの処理 `ui…`。`ui-visuals.js`：脳活動マップ `regionLevels`・`drawBrain`、`drawEEG`、`drawChart`、`loop`（250ms ごと）、`init`
-- `ext-core.js`：`extReg`、`EXT_TABS`、`uiTab`、`extInstall`、`extPanels(タブ名)`（各拡張の `panel(タブ名)` を画面の下に足す）
-- 拡張（`S.名前`）：`ext-actions.js`（ax 行動・出来事・実績）、`ext-physio.js`（ph 体温・血圧・血糖・水分・腎臓・痛みなど）、`ext-neuro.js`（nm 神経伝達物質・脳ネットワーク・脳波）、`ext-conscious.js`（cs 意識の流れ・感情・夢）、`ext-memory.js`（mm 記憶・スキル・習慣）、`ext-world.js`（wd 暦・天気・日照）、`ext-social.js`（so メッセージ・相手の視点）、`ext-data.js`（dt 推移・CSV）、`ext-ui.js`（ui2 タブの表示）、`ext-snn-core.js`（SNN 本体）・`ext-snn.js`（sn 画面・摂動テスト）、`ext-attention.js`（attention 注意・作業記憶）、`ext-sleep.js`（sl 睡眠の調節の画面・乱れ）、`ext-econ.js`（ec 生活費・仕事の選び方）、`ext-adapt.js`（ad 快楽順応）、`ext-regions.js`（rg 脳領域・意識の4指標）・`ext-regions-ui.js`（画面）、`ext-learn.js`（lr 予測誤差・恐怖条件づけ・消去）、`ext-about.js`（ab データについて）・`ext-about2〜4.js`（12-07 からの出典。`sources/` と SOURCES.md にも）、`ext-resp.js`（resp 呼吸）、`ext-access.js`（ac 注意の瞬き）、`ext-pvt.js`（pv 警戒テスト・居眠り・睡眠の不足 `pvDebt`）、`ext-sickness.js`（sx 炎症→病気の行動・睡眠が短いと風邪）、`ext-intero.js`（ic 内受容・心拍課題）、`ext-mask.js`（mk マスキング）。muse：`ext-glymph.js`（gl 脳の老廃物排出）。Perplexity：`ext-snn100k.js`（10万ニューロン）、`ext-home.js`（体タブの概要。未読み込み、PR #9・#32）
-- `ext-share.js`：シェア（`SHARE_PAGE`・`SHARE_ITCH`・`SHARE_TAG`・`shareText`・`uiShare`）。`ext-check.js`：フック `window.__hmbs`（`state`・`run(日数)`・`bad`・`share`・`saveSize`）
+- grep の目印は `CODEMAP.md`（10KB の決まりのため分けた）。2026-12-08 の大刷新で、開いてすぐの上の欄（`ext-hero.js`）・目標とチャレンジ（`ext-quest.js`）・発見図鑑（`ext-discover*.js`）・因果の内訳（`ext-causal.js`）を足した。
 
 ## 記録
 

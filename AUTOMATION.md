@@ -19,9 +19,8 @@ Perplexity は、ユーザーが `@GitHub` で「ROADMAP.md の次を進めて�
 1. 最新の `main` を読む。
 2. `ROADMAP.md` の「次にやること」から、Claude の作動時間帯（10:40〜12:30 JST）と重ならない項目を選ぶ。
 3. 身体・脳・意識をつなぐ改良を、5ファイル以内で実装する。
-4. `CHANGELOG.md`・`ROADMAP.md`・必要なら `TODO.md` を更新する。
-5. 遊ぶ人に見える変更があれば、`promo/next-post.txt` を更新する。
-6. `main` に push し、GitHub Actions の結果を確認する。
+4. 記録（`CHANGELOG.md` など）と `promo/next-post.txt` は書かず、変えたことと出典をプルリクエストの説明に書く（Claude が記録と宣伝にまとめる）。
+5. `ai/perplexity-…` のブランチでプルリクエストを出し、GitHub Actions の結果を確認する。自分ではマージしない（統合は Claude の毎日の更新。2026-12-08 から）。
 
 ## 宣伝の自動化
 
