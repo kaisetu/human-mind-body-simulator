@@ -19,9 +19,9 @@ jobs:
         with:
           node-version: "22"
       - name: Enforce 10 KB file limit
-        # Images in store/ (share card, itch.io cover and screenshots) are the only exception (AGENTS.md).
+        # Images in store/ (share card, itch.io cover and screenshots, PNG/JPEG/WebP) are the only exception (AGENTS.md).
         run: |
-          find . -type f -not -path './.git/*' -not -path './node_modules/*' -not -path './store/*.png' -not -path './store/*.jpg' -print0 | while IFS= read -r -d '' f; do
+          find . -type f -not -path './.git/*' -not -path './node_modules/*' -not -path './store/*.png' -not -path './store/*.jpg' -not -path './store/*.webp' -print0 | while IFS= read -r -d '' f; do
             bytes=$(wc -c < "$f")
             if [ "$bytes" -gt 10240 ]; then
               echo "File exceeds 10 KB ($bytes bytes): $f"
