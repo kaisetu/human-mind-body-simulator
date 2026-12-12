@@ -15,7 +15,7 @@ extReg({name:'syn2',defaults(){return{total:1e14,regions:{ctx:0.78,cb:0.16,hip:0
 step(dt){
  const Y=S.syn2;if(!Y||typeof Y!=='object'||!Number.isFinite(dt)||dt<=0)return;
  dt=Math.min(dt,5);
- for(const [k,v] of Object.entries({total:1e14,debt:0,novelty:0,formed:0,pruned:0}))if(!Number.isFinite(Y[k]))Y[k]=v;
+ for(const [k,v] of Object.entries({total:1e14,debt:0,novelty:0,formed:0,pruned:0,logDay:0}))if(!Number.isFinite(Y[k]))Y[k]=v;
  const focus=clamp(Number.isFinite(S.focus)?S.focus:50,0,100);
  const d=dayNo();
  if(d!==Y.day){Y.formed=0;Y.pruned=0;Y.day=d}
