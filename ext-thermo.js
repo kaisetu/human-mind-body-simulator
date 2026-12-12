@@ -12,25 +12,29 @@
    冷却になるが、ここでは半分が蒸発するとして 20 W で計算（ゲーム用）。
    係数はゲーム用。診断や助言ではありません。
    index.html への組み込みは、AGENTS.md の決まりで Claude が毎日の更新で行う。 */
-extReg({name:'thermo',defaults(){return{bp:37.0,skin:33.0,sweat:0,shiver:0,vaso:0,heat:80,loss:80,day:1,logDay:0,peakSw:0,minSkin:33}},
+function thDefaults(){return{bp:37.0,skin:33.0,sweat:0,shiver:0,vaso:0,heat:80,loss:80,day:1,logDay:0,peakSw:0,minSkin:33}}
+function thNum(v,d=0){return Number.isFinite(v)?v:d}
+function thState(){let Y=S.thermo;if(!Y||typeof Y!=='object'||Array.isArray(Y))Y=S.thermo=thDefaults();const D=thDefaults();for(const k in D)if(!Number.isFinite(Y[k]))Y[k]=D[k];return Y}
+extReg({name:'thermo',defaults:thDefaults,
 step(dt){
- const T=S.thermo,P=S.ph,W=S.wd;if(!T||!P)return;
+ if(!Number.isFinite(dt)||dt<=0||!S.ph)return;dt=Math.min(dt,5);
+ const T=thState(),P=S.ph,W=S.wd;
  const k=r=>Math.min(1,r*dt),d=dayNo();
  if(d!==T.day){T.day=d;T.peakSw=0;T.minSkin=T.skin}
  const core=Number.isFinite(P.core)?P.core:36.6;
  const sk=typeof sick==='function'&&sick();
  /* バランスポイント：ふつう 37.0℃。眠ると −0.3℃、病気のとき ＋1.0℃（発熱は
     設定温度が上がること。炎症が高いときは少しだけ上乗せ）。 */
- const bpt=37.0-(S.asleep?0.3:0)+(sk?1.0:0)+clamp(Math.max(0,(P.inflam||5)-30)*0.01,0,0.3);
+ const bpt=37.0-(S.asleep?0.3:0)+(sk?1.0:0)+clamp(Math.max(0,thNum(P.inflam,5)-30)*0.01,0,0.3);
  T.bp+=(bpt-T.bp)*k(0.05);
  /* 体感温度（ext-physio.js と同じ決め方。読むだけ） */
- const num=(v,d)=>Number.isFinite(v)?v:d;
+ const num=thNum;
  const outT=num(W?.temp,20),indoorT=num(W?.indoorTemp,22),cloth=num(W?.clothing,1),wind=num(W?.wind,0),hum=num(W?.humidity,50);
  const indoors=W&&(W.loc==='自宅'||W.loc==='寝室'||W.loc==='職場');
  const feelT=(indoors?indoorT:outT-wind*0.5-(hum-50)*0.02)+cloth*2;
  /* 震えは ext-physio.js の P.shiver（0〜100）をそのまま読む。熱産生への上乗せは最大 150 W（ゲーム用） */
- T.shiver=clamp((P.shiver||0)/100,0,1);
- T.heat=clamp(80+(S.exBoost||0)*8+T.shiver*150+Math.min(4,(S.caffeine||0)*0.02),50,500);
+ T.shiver=clamp(thNum(P.shiver)/100,0,1);
+ T.heat=clamp(80+thNum(S.exBoost)*8+T.shiver*150+Math.min(4,thNum(S.caffeine)*0.02),50,500);
  /* 血管運動：深部体温が設定温度より高ければ拡張（＋1）、低ければ収縮（−1）。
     皮膚温が低いときも収縮ぎみにする。 */
  let vt=clamp((core-T.bp)*1.5,-1,1);
@@ -41,7 +45,7 @@ step(dt){
  T.skin+=(skt-T.skin)*k(0.03);
  if(T.skin<T.minSkin)T.minSkin=T.skin;
  /* 発汗量：設定温度より深部体温が高いほど増え、運動でも増える（最大 20 ml/分＝1.2 L/時） */
- const swt=clamp(Math.max(0,core-T.bp-0.1)*8+(S.exBoost||0)*0.12,0,20);
+ const swt=clamp(Math.max(0,core-T.bp-0.1)*8+thNum(S.exBoost)*0.12,0,20);
  T.sweat+=(swt-T.sweat)*k(0.08);
  if(T.sweat>T.peakSw)T.peakSw=T.sweat;
  /* 熱放散：皮膚と環境の温度差・発汗の蒸発・血管拡張からの目安（ゲーム用） */
@@ -51,7 +55,7 @@ step(dt){
 },
 panel(t){
  if(t!=='physio'||!S.thermo)return '';
- const T=S.thermo,P=S.ph,core=P&&Number.isFinite(P.core)?P.core:36.6;
+ const T=thState(),P=S.ph,core=P&&Number.isFinite(P.core)?P.core:36.6;
  const bal=T.heat-T.loss;
  const vaso=T.vaso<=-0.5?'収縮ぎみ':T.vaso>=0.5?'拡張ぎみ':'ふつう';
  const cards='<div class="cards">'+
@@ -68,7 +72,7 @@ panel(t){
  return xpanel('体温調節の仕組み（設定温度・皮膚温・血管運動）',cards+note);
 }});
 /* ほかのモジュールから読むための窓口（将来、睡眠・疲労への配線に使う）。いまは表示と記録だけ。 */
-function thBalancePoint(){return (S.thermo&&S.thermo.bp)||37.0}
-function thSkin(){return (S.thermo&&S.thermo.skin)||33.0}
-function thSweat(){return (S.thermo&&S.thermo.sweat)||0}
-function thVaso(){return (S.thermo&&S.thermo.vaso)||0}
+function thBalancePoint(){return thNum(S.thermo?.bp,37)}
+function thSkin(){return thNum(S.thermo?.skin,33)}
+function thSweat(){return thNum(S.thermo?.sweat)}
+function thVaso(){return thNum(S.thermo?.vaso)}
