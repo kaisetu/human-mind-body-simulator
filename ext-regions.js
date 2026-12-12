@@ -28,25 +28,25 @@ function rgSample(){
 }
 /* 脳シミュの平均発火率 0〜100：rgSample が覚えた領域ごとの発火率（12Hz で 1）の平均。まだ測っていなければ null */
 function rgMeanRate(){
- if(!RG_V)return null;let s=0,n=0;for(const k in RG_V){s+=RG_V[k];n++}
+ if(!RG_V)return null;let s=0,n=0;for(const k in RG_V){if(Number.isFinite(RG_V[k])){s+=clamp(RG_V[k],0,1.2);n++}}
  return n?clamp(s/n*100,0,100):null;
 }
 /* 最新の摂動テストの複雑さ lz 0〜1.2：いまの状態（覚醒・睡眠段階）で測ったもの。未測定なら null */
 function rgLatestLz(){
- if(typeof snnStateName!=='function'||!S.sn||!S.sn.pci)return null;
- const p=S.sn.pci.find(q=>q.s===snnStateName());
+ if(typeof snnStateName!=='function'||!Array.isArray(S.sn?.pci))return null;
+ const st=snnStateName(),p=S.sn.pci.find(q=>q&&q.s===st&&Number.isFinite(q.lz));
  return p?clamp(p.lz,0,1.2):null;
 }
 /* 意識の4指標 0〜100：覚醒（Saper 2005）、注意、自己モデル（自己認識の精度）、報告可能性（内容がワークスペースで共有され報告できる：Dehaene & Changeux 2011）。
    意識は覚醒と気づき（内容）の2つの成分に分けて考えられる（Laureys 2005）。睡眠中は段階ごとの目安の値 */
 function rgIdx(){
- const C=S.cs,A=S.attention||{shiftCost:0};let aro,att,slf,rep;
+ const C=S.cs||{},A=S.attention||{},num=(v,d=0)=>Number.isFinite(v)?v:d;let aro,att,slf,rep;
  if(S.asleep){const st=sleepStage(S.min-S.sleepStart);aro=st==='d'?4:st==='r'?30:14;att=st==='r'?8:0;slf=st==='r'?22:st==='l'?5:0;rep=st==='r'?12:st==='l'?4:0}
  else{
   const mr=rgMeanRate(),lz=rgLatestLz(),acc=(typeof rpAccess==='function')?rpAccess():null;
-  aro=mr===null?clamp(0.6*alertness()+0.4*S.arousal):clamp(0.5*alertness()+0.35*S.arousal+0.15*mr);
-  att=clamp(0.55*S.focus+0.45*(100-A.shiftCost));slf=clamp(0.75*C.acc+0.25*S.focus);
-  rep=clamp(100*Math.pow(aro/100,0.7)*Math.pow(att/100,0.5)*(0.55+0.45*(C.cur?C.cur.s/100:0.3))*(lz===null?1:0.7+0.3*(lz/1.2))*(acc===null?1:0.75+0.25*acc));
+  aro=mr===null?clamp(0.6*num(alertness())+0.4*num(S.arousal)):clamp(0.5*num(alertness())+0.35*num(S.arousal)+0.15*mr);
+  att=clamp(0.55*num(S.focus)+0.45*(100-num(A.shiftCost)));slf=clamp(0.75*num(C.acc)+0.25*num(S.focus));
+  rep=clamp(100*Math.pow(aro/100,0.7)*Math.pow(att/100,0.5)*(0.55+0.45*(num(C.cur?.s,30)/100))*(lz===null?1:0.7+0.3*(lz/1.2))*(Number.isFinite(acc)?0.75+0.25*clamp(acc,0,1):1));
  }
  return{aro:aro,att:att,slf:slf,rep:rep,all:Math.round(Math.pow(Math.max(1,aro)*Math.max(1,att)*Math.max(1,slf)*Math.max(1,rep),0.25))};
 }
