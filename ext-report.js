@@ -42,8 +42,8 @@ panel(t){
  if(t!=='mind')return '';
  const Y=S.rp;if(!Y)return '';
  const lat=typeof acLatency==='function'?acLatency():null;
- const lag=Y.delay-(lat===null?300:lat);
- const cards='<div class="cards">'+xcard('報告までの時間（目安）',Math.round(Y.delay)+' ms','気づき＋報告・反応の遅れ')+xcard('気づきまでの時間（目安）',lat===null?'—':lat+' ms','見えた・見えないが分かれる約270 ms 以降')+xcard('報告・反応の遅れ（目安）',Math.round(lag)+' ms','疲労・睡眠圧・不安・葛藤で伸びる')+xcard('アクセスの余力（目安）',Math.round(Y.access*100)+'%','注意の瞬き・マスキングの記録から')+'</div>';
+ const total=rpDelayMs(),lag=total-(lat===null?300:lat),access=rpAccess();
+ const cards='<div class="cards">'+xcard('報告までの時間（目安）',Math.round(total)+' ms','気づき＋報告・反応の遅れ')+xcard('気づきまでの時間（目安）',lat===null?'—':lat+' ms','見えた・見えないが分かれる約270 ms 以降')+xcard('報告・反応の遅れ（目安）',Math.round(lag)+' ms','疲労・睡眠圧・不安・葛藤で伸びる')+xcard('アクセスの余力（目安）',access===null?'未測定':Math.round(access*100)+'%','注意の瞬き・マスキングの記録から')+'</div>';
  const note='<div class="li sub">気づいた内容を報告できるまでの時間の目安です。気づきの反応が分かれる約270 ms（Sergent, Baillet & Dehaene 2005）と、脳の広い範囲が一気に活動する点火（約300 ms 以降。Dehaene & Changeux 2011）のあと、決断・反応の段階が要ります。遅れが疲労・睡眠圧・不安・葛藤で伸びることはこの作品の仮説です。アクセスの余力は注意の瞬き・マスキングの記録から求め、報告可能性にも少し反映されます。係数はゲーム用で、簡略化したモデルです。診断や助言ではありません。</div>';
  return xpanel('意識へのアクセス：報告の遅れ（簡略化したモデル）',cards+note);
 }});
