@@ -11,12 +11,12 @@ function rpAccess(){
  let s=0,n=0;
  if(S.ac&&typeof acP2==='function'){
   /* 注意の瞬き：見落としやすい間隔 0.2〜0.5 秒（lag 2〜5）の気づけた割合 */
-  let h=0,t=0;for(let i=1;i<=4;i++){h+=S.ac.h[i];t+=S.ac.t[i]}
+  let h=0,t=0;for(let i=1;i<=4;i++){const a=S.ac.h?.[i],b=S.ac.t?.[i];if(Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b>=a){h+=a;t+=b}}
   if(t>=10){s+=h/t;n++}
  }
  if(S.mk&&typeof mkSeen==='function'){
   /* マスキング：見え始めの間隔付近（50・67・83 ms）の「見えた」割合 */
-  let v=0,c=0;for(let j=2;j<=4;j++){v+=S.mk.s[j];c+=S.mk.t[j]}
+  let v=0,c=0;for(let j=2;j<=4;j++){const a=S.mk.s?.[j],b=S.mk.t?.[j];if(Number.isFinite(a)&&Number.isFinite(b)&&a>=0&&b>=a){v+=a;c+=b}}
   if(c>=10){s+=v/c;n++}
  }
  return n?s/n:null;
