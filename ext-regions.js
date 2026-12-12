@@ -1,7 +1,8 @@
 /* 脳領域の役割と結びつき、意識の4指標（簡略化したモデル。出典は SOURCES.md）。画面は ext-regions-ui.js。
    前頭前野は扁桃体の反応を調節し（Ochsner & Gross 2005）、睡眠不足で扁桃体の反応が強まる（Yoo ほか 2007）。扁桃体は感情の強い出来事の記憶を定着させやすくする（McGaugh 2004）。
    前部帯状回は注意の競合（葛藤）に反応する（Botvinick ほか 2001）。脳シミュ（SNN）の発火率を、脳活動マップに3割混ぜる。
-   意識の4指標にも脳シミュの状態を少し戻す：覚醒度に平均発火率、報告可能性に最新の摂動テストの複雑さ（lz。Casali ほか 2013 の PCI の考え方）。未測定のときは従来の式のまま。 */
+   意識の4指標にも脳シミュの状態を少し戻す：覚醒度に平均発火率、報告可能性に最新の摂動テストの複雑さ（lz。Casali ほか 2013 の PCI の考え方）。未測定のときは従来の式のまま。
+   報告可能性には注意の瞬き・マスキングの記録（ext-report.js の rpAccess）も少し戻す。未配線のときは従来の式のまま。 */
 const RG_SN=[['pfc','pfc'],['thal','thal'],['amy','lim'],['par','par'],['motor','mot']];
 let RG_V=null,RG_T=0,RG_K=''; /* 脳シミュの発火率（表示用。保存しない）、最後に動かした実時間、そのときの状態 */
 /* 睡眠不足の度合い 0〜1：起きている間は睡眠圧が眠くなる閾値 H を大きく超えたとき、または直近の睡眠が7時間より短いとき */
@@ -42,10 +43,10 @@ function rgIdx(){
  const C=S.cs,A=S.attention||{shiftCost:0};let aro,att,slf,rep;
  if(S.asleep){const st=sleepStage(S.min-S.sleepStart);aro=st==='d'?4:st==='r'?30:14;att=st==='r'?8:0;slf=st==='r'?22:st==='l'?5:0;rep=st==='r'?12:st==='l'?4:0}
  else{
-  const mr=rgMeanRate(),lz=rgLatestLz();
+  const mr=rgMeanRate(),lz=rgLatestLz(),acc=(typeof rpAccess==='function')?rpAccess():null;
   aro=mr===null?clamp(0.6*alertness()+0.4*S.arousal):clamp(0.5*alertness()+0.35*S.arousal+0.15*mr);
   att=clamp(0.55*S.focus+0.45*(100-A.shiftCost));slf=clamp(0.75*C.acc+0.25*S.focus);
-  rep=clamp(100*Math.pow(aro/100,0.7)*Math.pow(att/100,0.5)*(0.55+0.45*(C.cur?C.cur.s/100:0.3))*(lz===null?1:0.7+0.3*(lz/1.2)));
+  rep=clamp(100*Math.pow(aro/100,0.7)*Math.pow(att/100,0.5)*(0.55+0.45*(C.cur?C.cur.s/100:0.3))*(lz===null?1:0.7+0.3*(lz/1.2))*(acc===null?1:0.75+0.25*acc));
  }
  return{aro:aro,att:att,slf:slf,rep:rep,all:Math.round(Math.pow(Math.max(1,aro)*Math.max(1,att)*Math.max(1,slf)*Math.max(1,rep),0.25))};
 }
@@ -73,3 +74,4 @@ onRemember(a,t,v){
  const R=S.rg;if(v<0)S.anxiety=clamp(S.anxiety+(R.gain-1)*(-v)*10);
  const e=S.mm&&S.mm.ep[0];if(e&&e.t===t&&e.a===a)e.s=Math.min(1,e.s*(1+0.4*R.amy*Math.abs(v)));
 }});
+
