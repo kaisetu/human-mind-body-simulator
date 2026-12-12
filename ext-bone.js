@@ -37,7 +37,7 @@ step(dt){
  Y.den=clamp(Y.den+Y.turn*0.00003*dt,50,130);
  if(Y.load>Y.maxLoad)Y.maxLoad=Y.load;
  if(Y.stiff>Y.maxStiff)Y.maxStiff=Y.stiff;
- if((Y.load>=75||Y.stiff>=70)&&Y.logDay!==d){Y.logDay=d;lg('warn','関節への負荷・こわばりが高まっています（動き・休息・水分を確認）')}
+ if((Y.load>=75||Y.stiff>=70)&&Y.logDay!==d){Y.logDay=d;lg('warn','関節への負荷・こわばりの目安が高まっています。')}
 },
 onAction(id){
  const Y=S.bj;if(!Y)return;
@@ -45,6 +45,7 @@ onAction(id){
  if(id==='exercise'){Y.load=clamp(Y.load+8*mit,0,100);Y.stiff=clamp(Y.stiff-12,0,100);Y.post=clamp(Y.post-10,0,100);Y.immob=0;Y.ex=1}
  else if(id==='walk'){Y.load=clamp(Y.load+2*mit,0,100);Y.stiff=clamp(Y.stiff-8,0,100);Y.post=clamp(Y.post-6,0,100);Y.immob=0;Y.ex=1}
  else if(id==='stretch'){Y.stiff=clamp(Y.stiff-15,0,100);Y.post=clamp(Y.post-12,0,100);Y.immob=0}
+ Y.maxLoad=Math.max(Y.maxLoad,Y.load);Y.maxStiff=Math.max(Y.maxStiff,Y.stiff);
 },
 panel(t){
  if(t!=='physio')return '';
@@ -54,7 +55,7 @@ panel(t){
  const loadTag=Y.load<30?'ゆとりあり':Y.load<60?'やや負担':Y.load<75?'負荷蓄積':'強い負担';
  const stiffTag=Y.stiff<30?'滑らか':Y.stiff<60?'少し硬め':'こわばり強';
  const mon=(Y.turn>=0?'+':'')+(Y.turn*1.3).toFixed(1);
- const cards='<div class="cards">'+xcard('骨密度の目安',Y.den.toFixed(1)+' %','代謝バランス：'+turnTag+'（推定 '+mon+'%／月）')+xcard('関節の累積負荷',Math.round(Y.load)+' / 100',loadTag+'。今日の最大 '+Math.round(Y.maxLoad))+xcard('関節のこわばり',Math.round(Y.stiff)+' / 100',stiffTag+'。今日の最大 '+Math.round(Y.maxStiff))+xcard('軟骨・椎間板の潤い',Math.round(Y.hydr)+' %','日中の荷重で少し下がり、横になって休むと戻る')+xcard('姿勢の偏り負荷',Math.round(Y.post)+' / 100','連続同姿勢 '+Math.round(Y.immob)+' 分')+xcard('カルシウム／ビタミンD目安','Ca '+Math.round(Y.ca)+' mg相当','ビタミンD '+Math.round(vitD)+' pt（食事摂取基準の目安）')+'</div>';
+ const cards='<div class="cards">'+xcard('骨密度の目安',Y.den.toFixed(1)+' %','代謝バランス：'+turnTag+'（推定 '+mon+'%／月）')+xcard('関節の累積負荷',Math.round(Y.load)+' / 100',loadTag+'。今日の最大 '+Math.round(Y.maxLoad))+xcard('関節のこわばり',Math.round(Y.stiff)+' / 100',stiffTag+'。今日の最大 '+Math.round(Y.maxStiff))+xcard('軟骨・椎間板の潤い',Math.round(Y.hydr)+' %','日中の荷重で少し下がり、横になって休むと戻る')+xcard('姿勢の偏り負荷',Math.round(Y.post)+' / 100','連続同姿勢 '+Math.round(Y.immob)+' 分')+xcard('カルシウム／ビタミンD目安','Ca '+Math.round(Y.ca)+' mg相当（固定値）','ビタミンD '+Math.round(vitD)+' pt（ゲーム内指標）')+'</div>';
  const note='<div class="li sub">骨・関節・姿勢の物理的な状態の目安です。骨の作り替えは数週間〜数ヶ月かけて進むため、骨密度の目安はゆっくりしか変わりません。荷重運動・カルシウム・ビタミンD・睡眠・コルチゾールが骨代謝のバランスに影響します。関節のこわばりや姿勢の偏りは、同じ姿勢の長さ・寒さ・脱水・睡眠不足で変わります。数値や係数はゲーム用の仮説を含む簡略化したモデルで、診断や助言ではありません。出典は「データについて」。</div>';
  return xpanel('骨・関節・姿勢',cards+note);
 }});
