@@ -17,14 +17,15 @@ step(dt){
  const T=S.thermo,P=S.ph,W=S.wd;if(!T||!P)return;
  const k=r=>Math.min(1,r*dt),d=dayNo();
  if(d!==T.day){T.day=d;T.peakSw=0;T.minSkin=T.skin}
- const core=typeof P.core==='number'?P.core:36.6;
+ const core=Number.isFinite(P.core)?P.core:36.6;
  const sk=typeof sick==='function'&&sick();
  /* バランスポイント：ふつう 37.0℃。眠ると −0.3℃、病気のとき ＋1.0℃（発熱は
     設定温度が上がること。炎症が高いときは少しだけ上乗せ）。 */
  const bpt=37.0-(S.asleep?0.3:0)+(sk?1.0:0)+clamp(Math.max(0,(P.inflam||5)-30)*0.01,0,0.3);
  T.bp+=(bpt-T.bp)*k(0.05);
  /* 体感温度（ext-physio.js と同じ決め方。読むだけ） */
- const outT=W?W.temp||20:20,indoorT=W?W.indoorTemp||22:22,cloth=W?W.clothing||1:1,wind=W?W.wind||0:0,hum=W?W.humidity||50:50;
+ const num=(v,d)=>Number.isFinite(v)?v:d;
+ const outT=num(W?.temp,20),indoorT=num(W?.indoorTemp,22),cloth=num(W?.clothing,1),wind=num(W?.wind,0),hum=num(W?.humidity,50);
  const indoors=W&&(W.loc==='自宅'||W.loc==='寝室'||W.loc==='職場');
  const feelT=(indoors?indoorT:outT-wind*0.5-(hum-50)*0.02)+cloth*2;
  /* 震えは ext-physio.js の P.shiver（0〜100）をそのまま読む。熱産生への上乗せは最大 150 W（ゲーム用） */
@@ -45,12 +46,12 @@ step(dt){
  if(T.sweat>T.peakSw)T.peakSw=T.sweat;
  /* 熱放散：皮膚と環境の温度差・発汗の蒸発・血管拡張からの目安（ゲーム用） */
  T.loss=clamp(45+Math.max(0,T.skin-feelT)*3.5+T.sweat*20+Math.max(0,T.vaso)*10,0,500);
- if(core>=38&&T.logDay!==d){T.logDay=d;lg('warn','深部体温の目安が 38℃ を超えています。発汗が増え、皮膚の血管が広がって熱を逃がしています。')}
- else if(core<=35.8&&T.logDay!==d){T.logDay=d;lg('warn','深部体温の目安が下がっています。皮膚の血管が縮み、震えで熱を作っています。')}
+ if(core>=38&&T.logDay!==d){T.logDay=d;lg('warn','深部体温の目安が 38℃ 以上です。発汗・血管運動は体温調節の欄に表示されます。')}
+ else if(core<=35.8&&T.logDay!==d){T.logDay=d;lg('warn','深部体温の目安が下がっています。血管運動・震えは体温調節の欄に表示されます。')}
 },
 panel(t){
  if(t!=='physio'||!S.thermo)return '';
- const T=S.thermo,P=S.ph,core=P&&typeof P.core==='number'?P.core:36.6;
+ const T=S.thermo,P=S.ph,core=P&&Number.isFinite(P.core)?P.core:36.6;
  const bal=T.heat-T.loss;
  const vaso=T.vaso<=-0.5?'収縮ぎみ':T.vaso>=0.5?'拡張ぎみ':'ふつう';
  const cards='<div class="cards">'+
@@ -62,7 +63,7 @@ panel(t){
   xcard('血管運動',vaso+'（'+T.vaso.toFixed(2)+'）','−1＝収縮、＋1＝拡張')+
   xcard('熱産生',Math.round(T.heat)+' W','運動・震え・カフェインで増える')+
   xcard('熱放散',Math.round(T.loss)+' W','皮膚からの放熱と発汗の蒸発')+
-  xcard('熱収支',(bal>=0?'+':'')+Math.round(bal)+' W',bal>=0?'熱がたまる方向':'熱が逃げる方向')+'</div>';
+  xcard('熱収支',(bal>=0?'+':'')+Math.round(bal)+' W',bal===0?'均衡':bal>0?'熱がたまる方向':'熱が逃げる方向')+'</div>';
  const note='<div class="li sub">体温調節の仕組みの目安です。視床下部のバランスポイント（設定温度）を中心に、皮膚温・血管運動・発汗・震え・熱産生と熱放散の収支を追います（Romanovsky 2018, Handb Clin Neurol 156:3-43。発汗 1 ml/分がすべて蒸発すれば約 40 W の冷却。係数はゲーム用）。深部体温・震え・発汗の土台は ext-physio.js のもので、ここではほかの状態に書き込みません。簡略化したモデルで、診断や助言ではありません。</div>';
  return xpanel('体温調節の仕組み（設定温度・皮膚温・血管運動）',cards+note);
 }});
