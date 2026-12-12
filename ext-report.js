@@ -32,7 +32,9 @@ function rpDelayMs(){
 }
 extReg({name:'rp',defaults(){return{delay:450,access:1,day:1,logDay:0}},
 step(dt){
- const Y=S.rp;if(!Y||typeof Y!=='object'||!Number.isFinite(dt)||dt<=0)return;
+ if(!Number.isFinite(dt)||dt<=0)return;
+ let Y=S.rp;if(!Y||typeof Y!=='object'||Array.isArray(Y))Y=S.rp={delay:450,access:1,day:1,logDay:0};
+ Y.logDay=rpNum(Y.logDay);
  dt=Math.min(dt,5);
  Y.delay=rpNum(Y.delay,rpDelayMs());Y.access=clamp(rpNum(Y.access,1),0,1);
  const d=dayNo();
