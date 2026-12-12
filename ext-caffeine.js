@@ -13,7 +13,7 @@ function cfWdCurve(h){return h<10?0:h<26?(h-10)/16:h<51?1:Math.exp(-(h-51)/48)} 
 function cfTol(){const C=typeof S!=='undefined'&&S?S.cf:null;return C?C.tol:0}
 function cfWd(){const C=typeof S!=='undefined'&&S?S.cf:null;return C?C.wd/100:0}
 /* 覚醒度から引く分（点）：耐性＝カフェインの効きの低下、離脱＝切れたあとの低下。ext-causal.js の「なぜ？」にも出す */
-function cfTolPts(){const C=typeof S!=='undefined'&&S?S.cf:null;return cfTol()*Math.min(20,((C&&C.eff)||0)/5)} /* 耐性の効きは実効カフェインで見る */
+function cfTolPts(){const C=typeof S!=='undefined'&&S?S.cf:null;return cfTol()*Math.min(20,((C&&C.pheno?C.eff:S.caffeine)||0)/5)} /* 耐性の効きは実効カフェインで見る */
 function cfWdPts(){return CF.wdAl*cfWd()}
 function cfLastH(){const C=S.cf;return C&&C.last>-9999?Math.max(0,(S.min-C.last)/60):-1}
 /* 体質（カフェインの代謝の速さ。CYP1A2。Cornelis ほか 2006：速い型の半減期3〜4時間、遅い型5〜7時間）。
@@ -38,7 +38,7 @@ step(dt){
  /* 摂取の検出（コーヒーなどでカフェイン量が、自然に減る分より増えたとき） */
  const cur=S.caffeine||0;if(C.prev<0)C.prev=cur;
  const exp=C.prev*Math.pow(0.5,dt/300);
- if(cur>exp+30){let just=false;if(!C.pheno){C.pheno=cfPickPheno(rnd());just=true;lg('body','カフェインの体質：'+CF_PHENO[C.pheno].label+'（半減期 約'+Math.round(CF_PHENO[C.pheno].hlMin/60)+'時間）と分かった。同じコーヒーでも残り方が違う。')}C.eff=just?cur:(C.eff||0)+(cur-exp); /* 体質決定の瞬間だけ eff を今の全量にする（旧セーブの残存分が入らず −6 になるのを防ぐ。以後は差分だけ足す） */C.dayIn+=cur-exp;if(C.wd>25&&!S.asleep){C.eased++;lg('body','コーヒーで、離脱のだるさ・頭の重さがやわらいだ。')}C.last=S.min}
+ if(cur>exp+30){let just=false;if(!Object.hasOwn(CF_PHENO,C.pheno)){C.pheno=cfPickPheno(rnd());just=true;lg('body','カフェインの体質：'+CF_PHENO[C.pheno].label+'（半減期 約'+Math.round(CF_PHENO[C.pheno].hlMin/60)+'時間）と分かった。同じコーヒーでも残り方が違う。')}C.eff=just?cur:(C.eff||0)+(cur-exp); /* 体質決定の瞬間だけ eff を今の全量にする（旧セーブの残存分が入らず −6 になるのを防ぐ。以後は差分だけ足す） */C.dayIn+=cur-exp;if(C.wd>25&&!S.asleep){C.eased++;lg('body','コーヒーで、離脱のだるさ・頭の重さがやわらいだ。')}C.last=S.min}
  C.prev=cur;
  /* 実効カフェインは体質の半減期で減る（S.caffeine 自体は engine-sim.js の300分固定のまま） */
  C.eff=cfEffDecay(C.eff||0,dt,C.pheno);
@@ -63,7 +63,7 @@ panel(t){
  if(t!=='brain'||!S.cf)return '';
  const C=S.cf,h=cfLastH(),dep=clamp(C.habit/CF.habitDay,0,1);
  const st=C.wd>=30?'離脱の症状が出ている':C.habit>=60?'習慣がある（切れると症状が出やすい）':C.habit>=15?'少し習慣がある':'ほとんど習慣がない';
- const ph=C.pheno?CF_PHENO[C.pheno].label+'（半減期 約'+Math.round(CF_PHENO[C.pheno].hlMin/60)+'時間）':'まだ決まっていません';
+ const ph=Object.hasOwn(CF_PHENO,C.pheno)?CF_PHENO[C.pheno].label+'（半減期 約'+Math.round(CF_PHENO[C.pheno].hlMin/60)+'時間）':'まだ決まっていません';
  const body='<div class="cards">'+xcard('1日の摂取の習慣',Math.round(C.habit),'mg/日（約5日の平均）')+xcard('耐性（効きの低下）',Math.round(C.tol/CF.tolMax*100)+'%','覚醒度の上がりが弱まる')+xcard('離脱の強さ',Math.round(C.wd),h>=0?'最後の摂取から '+h.toFixed(1)+' 時間':'まだ摂っていません')+xcard('体質（カフェインの代謝）',ph,C.pheno?'初めてコーヒーを飲んだときに決まった':'初めてコーヒーを飲むと決まる')+xcard('実効カフェイン（目安）',Math.round(C.eff||0)+' mg','体質の半減期で減る')+'</div>'+
   hbar('離脱の強さ',C.wd,Math.round(C.wd),'#e76f51')+hbar('習慣（依存の目安）',dep*100,Math.round(dep*100),'#f4a261')+
   '<div class="li">いま：'+st+'。覚醒度への影響：耐性 −'+cfTolPts().toFixed(1)+'、離脱 −'+cfWdPts().toFixed(1)+'、体質 '+(cfPhenoPts()>=0?'+':'')+cfPhenoPts().toFixed(1)+'（離脱で頭の痛みと疲れも少し増え、気分が少し下がる）。ピーク '+Math.round(C.peak)+'、離脱がやわらいだ回数 '+C.eased+'。</div>'+
