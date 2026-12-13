@@ -3,8 +3,8 @@
    無負荷が続くときの低下の上限は、17週間の臥床で全身 −1.4%・腰椎 −3.9%（月あたり約1%）という実測に合わせた
    （LeBlanc ほか 1990, J Bone Miner Res 5:843-50；Spector ほか 2009 も股関節・骨盤・踵で月約1%の低下）。
    荷重運動が形成側へ傾ける考え方は Frost 1987 のメカノスタット理論、栄養の参照は厚生労働省『日本人の食事摂取基準（2025年版）』。
-   18〜29歳のCa推奨量は男性800・女性650 mg/日、成人の耐容上限量は2,500 mg/日、ビタミンD目安量は男女9.0 µg/日。
-   Y.ca=700 mg/日は食事入力が未実装のための固定ゲーム値で、推奨量を表すものではない。保存値の上限2,500 mg/日はデータ防御用の範囲であり、摂取目標ではない。
+   18〜29歳のCa推奨量は男性800・女性650 mg/日、成人の耐容上限量は3,000 mg/日、ビタミンD目安量は男女9.0 µg/日。
+   Y.ca=700 mg/日は食事入力が未実装のための固定ゲーム値で、推奨量を表すものではない。保存値の上限3,000 mg/日はデータ防御用の範囲であり、摂取目標ではない。
    骨代謝の時間スケールは Guyton and Hall 生理学による。
    関節・姿勢は短期の動き：同じ姿勢が続くとこわばりと姿勢の偏りが上がり、歩行・運動・ストレッチで下がる。
    軟骨・椎間板の潤いは日中の荷重で少し下がり、横になって休むと戻る（椎間板の日内変動の目安）。
@@ -15,7 +15,7 @@
    （index.html に触れている open PR #7・#9・#32 の解消後に、Muse additions 区画へ）。 */
 function bjDefaults(){return{den:100,turn:0,load:10,stiff:15,hydr:95,post:10,immob:0,ca:700,ex:0,day:1,logDay:0,maxLoad:10,maxStiff:15}}
 function bjNum(v,d=0){return Number.isFinite(v)?v:d}
-function bjState(){let Y=S.bj;if(!Y||typeof Y!=='object'||Array.isArray(Y))Y=S.bj=bjDefaults();const D=bjDefaults();for(const k in D)if(!Number.isFinite(Y[k]))Y[k]=D[k];Y.den=clamp(Y.den,50,130);Y.turn=clamp(Y.turn,-1,1);Y.load=clamp(Y.load,0,100);Y.stiff=clamp(Y.stiff,0,100);Y.hydr=clamp(Y.hydr,60,100);Y.post=clamp(Y.post,0,100);Y.immob=clamp(Y.immob,0,1440);Y.ca=clamp(Y.ca,0,2500);Y.ex=Y.ex?1:0;Y.day=Math.max(1,Math.floor(Y.day));Y.logDay=Math.max(0,Math.floor(Y.logDay));Y.maxLoad=clamp(Y.maxLoad,0,100);Y.maxStiff=clamp(Y.maxStiff,0,100);return Y}
+function bjState(){let Y=S.bj;if(!Y||typeof Y!=='object'||Array.isArray(Y))Y=S.bj=bjDefaults();const D=bjDefaults();for(const k in D)if(!Number.isFinite(Y[k]))Y[k]=D[k];Y.den=clamp(Y.den,50,130);Y.turn=clamp(Y.turn,-1,1);Y.load=clamp(Y.load,0,100);Y.stiff=clamp(Y.stiff,0,100);Y.hydr=clamp(Y.hydr,60,100);Y.post=clamp(Y.post,0,100);Y.immob=clamp(Y.immob,0,1440);Y.ca=clamp(Y.ca,0,3000);Y.ex=Y.ex?1:0;Y.day=Math.max(1,Math.floor(Y.day));Y.logDay=Math.max(0,Math.floor(Y.logDay));Y.maxLoad=clamp(Y.maxLoad,0,100);Y.maxStiff=clamp(Y.maxStiff,0,100);return Y}
 extReg({name:'bj',defaults:bjDefaults,
 step(dt){
  if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,5);
