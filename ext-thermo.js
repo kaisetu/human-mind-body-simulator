@@ -14,7 +14,7 @@
    index.html への組み込みは、AGENTS.md の決まりで Claude が毎日の更新で行う。 */
 function thDefaults(){return{bp:37.0,skin:33.0,sweat:0,shiver:0,vaso:0,heat:80,loss:80,day:1,logDay:0,peakSw:0,minSkin:33}}
 function thNum(v,d=0){return Number.isFinite(v)?v:d}
-function thState(){let Y=S.thermo;if(!Y||typeof Y!=='object'||Array.isArray(Y))Y=S.thermo=thDefaults();const D=thDefaults();for(const k in D)if(!Number.isFinite(Y[k]))Y[k]=D[k];return Y}
+function thState(){let Y=S.thermo;if(!Y||typeof Y!=='object'||Array.isArray(Y))Y=S.thermo=thDefaults();const D=thDefaults();for(const k in D)if(!Number.isFinite(Y[k]))Y[k]=D[k];Y.bp=clamp(Y.bp,35,40);Y.skin=clamp(Y.skin,20,40);Y.sweat=clamp(Y.sweat,0,20);Y.shiver=clamp(Y.shiver,0,1);Y.vaso=clamp(Y.vaso,-1,1);Y.heat=clamp(Y.heat,50,500);Y.loss=clamp(Y.loss,0,500);Y.day=Math.max(1,Math.floor(Y.day));Y.logDay=Math.max(0,Math.floor(Y.logDay));Y.peakSw=clamp(Y.peakSw,0,20);Y.minSkin=clamp(Y.minSkin,20,40);return Y}
 extReg({name:'thermo',defaults:thDefaults,
 step(dt){
  if(!Number.isFinite(dt)||dt<=0||!S.ph)return;dt=Math.min(dt,5);
