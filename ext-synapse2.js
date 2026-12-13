@@ -11,11 +11,13 @@
    診断や助言ではありません。eff の書き込みは既存モジュールに任せ、こちらは表示しない。
    index.html への組み込みは、index.html に触れている open PR（#7・#9・#32）の解消後に行う。
    dt はゲーム内「分」（engine-sim.js の advance() は 0〜5 分刻み）。 */
+function syn2Regions(Y){const D={ctx:0.78,cb:0.16,hip:0.02,ot:0.04};if(!Y.regions||typeof Y.regions!=='object'||Array.isArray(Y.regions))Y.regions={...D};else{for(const k in D)Y.regions[k]=clamp(Number.isFinite(Y.regions[k])?Y.regions[k]:D[k],0,1);const s=Object.values(D).reduce((a,_,i)=>a+Y.regions[Object.keys(D)[i]],0);if(s>0)for(const k in D)Y.regions[k]/=s;else Y.regions={...D}}return Y.regions}
 extReg({name:'syn2',defaults(){return{total:1e14,regions:{ctx:0.78,cb:0.16,hip:0.02,ot:0.04},debt:0,novelty:0,formed:0,pruned:0,stage:'adult',logDay:0,day:1}},
 step(dt){
- const Y=S.syn2;if(!Y||typeof Y!=='object'||!Number.isFinite(dt)||dt<=0)return;
+ const Y=S.syn2;if(!Y||typeof Y!=='object'||Array.isArray(Y)||!Number.isFinite(dt)||dt<=0)return;
  dt=Math.min(dt,5);
  for(const [k,v] of Object.entries({total:1e14,debt:0,novelty:0,formed:0,pruned:0,logDay:0}))if(!Number.isFinite(Y[k]))Y[k]=v;
+ syn2Regions(Y);
  const focus=clamp(Number.isFinite(S.focus)?S.focus:50,0,100);
  const d=dayNo();
  if(d!==Y.day){Y.formed=0;Y.pruned=0;Y.day=d}
@@ -53,7 +55,7 @@ step(dt){
 panel(t){
  if(t!=='brain')return '';
  const Y=S.syn2;if(!Y)return '';
- const r=Y.regions||{ctx:0.78,cb:0.16,hip:0.02,ot:0.04};
+ const r=syn2Regions(Y);
  const fmt=function(v){return (Y.total*v/1e12).toFixed(1)};
  const cards='<div class="cards">'+xcard('大脳皮質のシナプス','約'+fmt(r.ctx)+'兆個','全体の '+Math.round(r.ctx*100)+'%（仮の配分）')+xcard('小脳のシナプス','約'+fmt(r.cb)+'兆個','全体の '+Math.round(r.cb*100)+'%（仮の配分）')+xcard('海馬のシナプス','約'+fmt(r.hip)+'兆個','全体の '+Math.round(r.hip*100)+'%（仮の配分）')+xcard('その他のシナプス','約'+fmt(r.ot)+'兆個','全体の '+Math.round(r.ot*100)+'%（仮の配分）')+xcard('睡眠恒常性の負荷',Math.round(Y.debt)+' / 100','深い睡眠で減る')+xcard('今日の形成','+'+(Y.formed/1e8).toFixed(1)+'億個','新規性のある学びで増える')+xcard('今日の刈り込み','-'+(Y.pruned/1e8).toFixed(1)+'億個','未使用の結合が整理される')+xcard('経験の新規性',Math.round(Y.novelty*100)+'%','直近の記憶の種類から')+'</div>';
  const note='<div class="li sub">シナプス動態の拡張です。覚醒中の学びや新規経験で結合の形成が進み、睡眠中（特に深い睡眠）の恒常性維持で負荷が整理される仕組みを模しています（シナプス恒常性仮説：Tononi & Cirelli 2006, 2014。発達期の過剰産生と刈り込み：Huttenlocher 1979）。領域配分と係数はゲーム用の仮定で、実測値ではありません。簡略化したモデルで、診断や助言ではありません。</div>';
