@@ -3,7 +3,8 @@
    領域別シェア・新規性による形成ブースト・発達段階別の刈り込み倍率・
    レム／深睡眠の違い・恒常性負荷（debt）の追跡と表示を担当する。
    S.sy がまだ無い場合（#24 未マージ）は S.syn2.total を自立した総数として動かす。
-   出典：Azevedo ほか 2009（ニューロン約860億個・シナプス約100兆個の基準値）、
+   出典：Azevedo ほか 2009（成人男性脳のニューロン平均 86.1±8.1 billion。シナプス数は測定していない）。
+   総シナプス数 1e14 は Institute of Medicine 1991（National Academies Press）の概算（約1,000億ニューロン×約1,000接続）を参考にした桁の目安で、直接計測値ではない。
    Huttenlocher 1979・Huttenlocher & Dabholkar 1997（幼児期の過剰産生と刈り込み）、
    Bliss & Lømo 1973（LTP）、Tononi & Cirelli 2006・2014（シナプス恒常性仮説 SHY）、
    McEwen 2007・Burke & Barnes 2006（ストレス・加齢と可塑性）。
