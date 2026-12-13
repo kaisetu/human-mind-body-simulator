@@ -13,7 +13,7 @@
    （index.html に触れている open PR #7・#9・#32 の解消後に、Muse additions 区画へ）。 */
 function bjDefaults(){return{den:100,turn:0,load:10,stiff:15,hydr:95,post:10,immob:0,ca:700,ex:0,day:1,logDay:0,maxLoad:10,maxStiff:15}}
 function bjNum(v,d=0){return Number.isFinite(v)?v:d}
-function bjState(){let Y=S.bj;if(!Y||typeof Y!=='object'||Array.isArray(Y))Y=S.bj=bjDefaults();const D=bjDefaults();for(const k in D)if(!Number.isFinite(Y[k]))Y[k]=D[k];return Y}
+function bjState(){let Y=S.bj;if(!Y||typeof Y!=='object'||Array.isArray(Y))Y=S.bj=bjDefaults();const D=bjDefaults();for(const k in D)if(!Number.isFinite(Y[k]))Y[k]=D[k];Y.den=clamp(Y.den,50,130);Y.turn=clamp(Y.turn,-1,1);Y.load=clamp(Y.load,0,100);Y.stiff=clamp(Y.stiff,0,100);Y.hydr=clamp(Y.hydr,60,100);Y.post=clamp(Y.post,0,100);Y.immob=clamp(Y.immob,0,1440);Y.ca=clamp(Y.ca,0,2500);Y.ex=Y.ex?1:0;Y.day=Math.max(1,Math.floor(Y.day));Y.logDay=Math.max(0,Math.floor(Y.logDay));Y.maxLoad=clamp(Y.maxLoad,0,100);Y.maxStiff=clamp(Y.maxStiff,0,100);return Y}
 extReg({name:'bj',defaults:bjDefaults,
 step(dt){
  if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,5);
