@@ -52,7 +52,7 @@ step(dt){
  const dP=tot*Math.min(0.002,1e-8*sm*(0.3+0.7*unused)*dt);
  tot=clamp(tot+dF-dP,9.5e13,1.05e14);
  Y.total=tot;if(sy)sy.total=tot;
- Y.formed+=dF;Y.pruned+=dP;
+ Y.formed=clamp(Y.formed+dF,0,1e14);Y.pruned=clamp(Y.pruned+dP,0,1e14);
  /* 睡眠時の恒常性：深い睡眠で負荷を大きく減らし、レム睡眠では小さく減らす
     （シナプス恒常性仮説。総数のダウンセリング自体は既存モジュールに任せる） */
  if(S.asleep&&typeof sleepStage==='function'&&S.sleepStart!=null){
