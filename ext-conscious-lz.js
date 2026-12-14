@@ -30,7 +30,7 @@ step(dt){
  if(!Number.isFinite(lz)){X.lz=0;X.lzState='';return;}
  X.lz=clamp(lz,0,1.2);X.lzState=st;
  if(S.asleep)return;
- /* 覚醒時の帯 0.44〜0.67（Casali 2013）。帯より低ければ集中が散りやすく、帯より高ければ集中が保たれやすい目安（1回あたり最大−0.3／+0.2） */
+ /* 覚醒時の暫定帯 0.44〜0.67（ゲーム用。Casali 2013の実測範囲ではない）。帯より低ければ集中が散りやすく、帯より高ければ集中が保たれやすい目安（1回あたり最大−0.3／+0.2） */
  let d=0;
  if(lz<0.44)d=-0.3*clamp((0.44-lz)/0.44,0,1);
  else if(lz>0.67)d=0.2*clamp((lz-0.67)/0.53,0,1);
@@ -44,6 +44,6 @@ panel(t){
  if(typeof rgIdx==='function'){try{idx=rgIdx()}catch(e){idx=null}}
  const dir=!X.lzState?'現在の状態では未測定':S.asleep?'睡眠中は集中への反映なし':X.focusDelta<0?'複雑さが低く、注意が散りやすい目安（集中へ小さく反映）':X.focusDelta>0?'複雑さが高く、注意が保たれやすい目安（集中へ小さく反映）':'覚醒時の帯の範囲内（集中への反映なし）';
  const cards='<div class="cards">'+xcard('摂動テストの複雑さ',X.lzState&&Number.isFinite(X.lz)?X.lz.toFixed(2):'未測定',X.lzState||'')+xcard('注意（4指標）',idx?Math.round(idx.att):'—','集中と切替えコストから')+xcard('自己モデル（4指標）',idx?Math.round(idx.slf):'—','自己認識の精度と集中から')+xcard('報告可能性（4指標）',idx?Math.round(idx.rep):'—','内容へのアクセス')+'</div>';
- const note='<div class="li sub">脳シミュの摂動テストの複雑さ（lz）が、意識の4指標のうち注意・自己モデル・報告可能性へ、集中を通して小さく反映されます。覚醒度には視床の発火率からの反映（ext-snn-feedback.js）があり、ここでは重ねません。覚醒時の PCI は 0.44〜0.67（Casali ほか 2013）。ゲーム内の lz は正規化が異なるため、帯の目安として使っています。簡略化したモデルです。係数はゲーム用。診断や助言ではありません。</div>';
+ const note='<div class="li sub">脳シミュの摂動テストの複雑さ（lz）が、意識の4指標のうち注意・自己モデル・報告可能性へ、集中を通して小さく反映されます。覚醒度には視床の発火率からの反映（ext-snn-feedback.js）があり、ここでは重ねません。覚醒時の暫定帯 0.44〜0.67はゲーム用の設定で、Casali ほか 2013 の実測範囲ではありません。ゲーム内の lz は正規化が異なるため、暫定帯として使っています。簡略化したモデルです。係数はゲーム用。診断や助言ではありません。</div>';
  return xpanel('摂動テストの複雑さと意識の4指標',cards+'<div class="li">'+dir+'</div>'+note);
 }});
