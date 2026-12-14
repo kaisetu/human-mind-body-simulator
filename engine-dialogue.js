@@ -96,5 +96,13 @@ function diagList(){
  return d;
 }
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));lg('sys','セーブしました。');return true}catch(e){return false}}
-function load(){try{const r=localStorage.getItem(SAVE_KEY);if(!r)return false;const p=JSON.parse(r);S=Object.assign(newState(),p);S.traits=Object.assign(newState().traits,p.traits||{});S.speed=0;return true}catch(e){return false}}
+/* 既存の未知フィールドを残し、既定値が示す型・形状を復元する。配列の記録要素は各モデルで検証する。 */
+function extDeep(d,t){
+ if(d===null)return t===undefined?null:t;
+ if(Array.isArray(d)){if(!Array.isArray(t))t=[];for(let i=0;i<d.length;i++)t[i]=extDeep(d[i],t[i]);return t}
+ if(d&&typeof d==='object'){if(!t||typeof t!=='object'||Array.isArray(t))t={};for(const k of Object.keys(d))t[k]=extDeep(d[k],t[k]);return t}
+ if(typeof d==='number')return Number.isFinite(t)?t:d;
+ return typeof t===typeof d?t:d;
+}
+function load(){try{const r=localStorage.getItem(SAVE_KEY);if(!r)return false;const p=JSON.parse(r);if(!p||typeof p!=='object'||Array.isArray(p))return false;const next=extDeep(newState(),p);next.speed=0;S=next;return true}catch(e){return false}}
 function reset(){const keep=S?S.diff:'normal',kt=S?S.traits:null;S=newState();S.diff=keep;if(kt)S.traits=kt;lg('sys','新しいシミュレーションを開始しました。');lg('mind',monologue())}
