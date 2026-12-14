@@ -46,7 +46,8 @@ function common(dt,h){
  const aw=!S.asleep;
  drift('cortisol',clamp(50+45*Math.cos(2*Math.PI*(h-8)/24)+S.stress*0.25-20,5,100),0.01,dt);
  drift('melatonin',clamp(nightF(h)*85-S.caffeine*0.05-(aw&&S.arousal>60?10:0),2,100),0.01,dt);
- drift('adrenaline',clamp(12+S.arousal*0.3+S.stress*0.25+S.exBoost*0.5,5,100),0.05,dt);
+ const adrSpike=typeof endoAdvanceSpike==='function'?endoAdvanceSpike(dt):0;
+ drift('adrenaline',clamp(12+S.arousal*0.3+S.stress*0.25+S.exBoost*0.5+adrSpike,5,100),0.05,dt);
  drift('dopamine',clamp(40+S.motivation*0.25+(S.mood-50)*0.3,10,95),0.01,dt);
  drift('serotonin',clamp(35+S.mood*0.3+((h>=8&&h<17&&aw)?6:0),10,95),0.005,dt);
  S.exBoost*=Math.pow(0.5,dt/20);S.caffeine*=Math.pow(0.5,dt/300);S.glucoseBoost*=Math.pow(0.5,dt/60);
