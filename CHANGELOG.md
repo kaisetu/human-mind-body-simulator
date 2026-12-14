@@ -2,6 +2,13 @@
 
 新しいものが上です。1ファイル10KB以下の決まりに合わせ、詳細記録は `changelog/` に分けています。出典一覧は `SOURCES.md` です。
 
+## 2026-12-14（統合。作業：ChatGPT）
+
+- PR #48→#49→#50→#53→#51→#52 を統合。各PRの validate・mobile-smoke 成功をマージ前に確認。
+- 骨・関節、体温調節、報告遅延を Muse additions に配線。既存5スクリプトのキャッシュ版を更新。PVTへの cfPvMod() の直接接続は行わない。
+- 詳細・出典：`changelog/2026-12-14-integration.md`、`sources/2026-12-14.md`、`sources/2026-12-08c.md`。
+- 保存キー hmbs_v3 は維持。配線後の統合CI・破損セーブの実ブラウザ検証は別途確認対象。
+
 ## 2026-12-09（毎日の更新。作業：Claude）
 
 - 詳細：`changelog/2026-12-09-daily.md`。
