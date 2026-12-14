@@ -7,7 +7,7 @@ const RG_ROLE=[
  ['thal','視床','感覚の中継と覚醒の門番。覚醒度に応じて活動し、深い睡眠で低い。','Saper ほか 2005','#ffd166'],
  ['rew','報酬系','ドーパミンと動機づけ。期待と報酬で上がる。','Schultz ほか 1997','#2a9d8f']];
 function rgMindHTML(){
- const x=rgIdx(),R=S.rg,pc=(typeof snnStateName==='function'&&S.sn&&S.sn.pci)?S.sn.pci.find(p=>p.s===snnStateName()):null;
+ const x=rgIdx(),R=S.rg,pc=typeof snnLatestPCI==='function'?snnLatestPCI():null;
  const lab=x.all>=70?'明晰':x.all>=45?'通常':x.all>=25?'低下':'ほぼなし';
  const bars=hbar('覚醒（脳幹・視床）',x.aro,undefined,'#ffd166')+hbar('注意（選択と維持）',x.att,undefined,'#9b5de5')+hbar('自己モデル（自分の状態の把握）',x.slf,undefined,'#4cc9f0')+hbar('報告可能性（内容へのアクセス）',x.rep,undefined,'#2a9d8f');
  const cards='<div class="cards">'+xcard('総合',x.all,lab)+xcard('考えの競合',Math.round(R.conf),'高いと迷いやすい（帯状回）')+xcard('感情の反応性','×'+R.gain.toFixed(2),'睡眠不足で上がる（扁桃体）')+xcard('神経回路の複雑さ',pc?pc.lz.toFixed(2):'未測定','脳シミュの摂動テスト')+'</div>';

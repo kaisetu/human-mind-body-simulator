@@ -35,8 +35,7 @@ function rgMeanRate(){
 }
 /* 最新の摂動テストの複雑さ lz 0〜1.2：いまの状態（覚醒・睡眠段階）で測ったもの。未測定なら null */
 function rgLatestLz(){
- if(typeof snnStateName!=='function'||!Array.isArray(S.sn?.pci))return null;
- const st=snnStateName(),p=S.sn.pci.find(q=>q&&q.s===st&&Number.isFinite(q.lz));
+ const p=typeof snnLatestPCI==='function'?snnLatestPCI():null;
  return p?clamp(p.lz,0,1.2):null;
 }
 /* 意識の4指標 0〜100：覚醒（Saper 2005）、注意、自己モデル（自己認識の精度）、報告可能性（内容がワークスペースで共有され報告できる：Dehaene & Changeux 2011）。
