@@ -7,7 +7,7 @@ const RG_SN=[['pfc','pfc'],['thal','thal'],['amy','lim'],['par','par'],['motor',
 let RG_V=null,RG_T=0,RG_K=''; /* 脳シミュの発火率（表示用。保存しない）、最後に動かした実時間、そのときの状態 */
 /* 睡眠不足の度合い 0〜1：起きている間は睡眠圧が眠くなる閾値 H を大きく超えたとき、または直近の睡眠が7時間より短いとき */
 function rgDeficit(){
- const a=S.sleepHist[0],dp=S.asleep?0:clamp((S.sleepPressure-slH(hour())-8)/25,0,1),dl=a&&S.min-a.m<1200?clamp((7-a.tot/60)/3,0,1):0;
+ const hist=Array.isArray(S.sleepHist)?S.sleepHist:[],a=hist[0],dp=S.asleep?0:clamp((S.sleepPressure-slH(hour())-8)/25,0,1),dl=a&&Number.isFinite(a.m)&&Number.isFinite(a.tot)&&S.min-a.m<1200?clamp((7-a.tot/60)/3,0,1):0;
  return Math.max(dp,dl);
 }
 /* 前頭前野の制御力 0〜1：集中・疲労・睡眠圧 */
@@ -16,15 +16,17 @@ function rgControl(){return clamp((S.focus*0.5+(100-S.fatigue)*0.3+(100-S.sleepP
 function rgAdjust(L){
  const R=S.rg;if(!R)return;
  const now=Date.now(),k=S.asleep?sleepStage(S.min-S.sleepStart):'w';
- if((k!==RG_K&&now-RG_T>800)||now-RG_T>3000){RG_K=k;RG_T=now;rgSample()} /* 画面を描くときだけ（実時間で約3秒に1回）。早送りや自動実行では動かさない */
+ if(now<RG_T||(k!==RG_K&&now-RG_T>800)||now-RG_T>3000){RG_K=k;RG_T=now;rgSample()} /* 画面を描くときだけ（実時間で約3秒に1回）。早送りや自動実行では動かさない */
  L.acc=S.asleep?L.pfc*0.5:clamp(0.15+R.conf/100*0.6+(S.cs?S.cs.surp:0)/100*0.2+S.stress/100*0.2);
  L.amy=clamp(L.amy*R.gain,0,1.2);
  if(RG_V)for(const p of RG_SN)if(RG_V[p[1]]!==undefined)L[p[0]]=L[p[0]]*0.7+clamp(RG_V[p[1]],0,1.2)*0.3;
 }
-/* 脳シミュ（ext-snn-core.js）を、いまの体の状態で0.3秒だけ動かし、領域ごとの発火率（12Hz で 1）を覚える */
+/* 脳シミュの現在の発火率（12Hz で 1）を表示用に読む。描画では状態を進めない */
 function rgSample(){
- if(typeof SNN==='undefined'||typeof snnRun!=='function'||SNN.pause)return;
- try{if(!SNN.ready)snnBuild();snnRun(300);RG_V={};for(const r of SNN_REG)RG_V[r[0]]=SNN.rate[r[0]]/12}catch(e){}
+ if(typeof SNN==='undefined'||!SNN||!SNN.rate||SNN.pause)return;
+ const next={};
+ for(const r of SNN_REG){const v=SNN.rate[r[0]];if(Number.isFinite(v))next[r[0]]=clamp(v/12,0,1.2)}
+ RG_V=Object.keys(next).length?next:null;
 }
 /* 脳シミュの平均発火率 0〜100：rgSample が覚えた領域ごとの発火率（12Hz で 1）の平均。まだ測っていなければ null */
 function rgMeanRate(){
