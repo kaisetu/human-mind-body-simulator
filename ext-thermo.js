@@ -1,9 +1,8 @@
 /* 体温調節の仕組み（簡略化したモデル。作業：muse。ROADMAP の1「体温」・TODO「病気の行動の続き」の「発熱の設定温度」）
-   ext-physio.js がすでに深部体温（P.core）・震え（P.shiver）・発汗（P.sweat）を
-   計算しているので、このモジュールはその仕組みの層だけを足す：視床下部の
-   バランスポイント（設定温度）、皮膚温、血管運動、発汗量（ml/分）、熱産生と
-   熱放散（W）。P.core・S.wd・S.exBoost・S.caffeine を読むだけで、ほかの
-   状態には書き込まない（二重計上を避ける。表示と記録だけ）。
+   ext-physio.js の P.core（深部体温）・P.shiver（震え）を読み、既存の
+   P.sweat（累積の模擬値）とは別に、深部体温と運動から発汗率（ml/分）の
+   ゲーム用推定値を計算する。視床下部のバランスポイント、皮膚温、血管運動、
+   熱産生・熱放散（W）も表示する。既存の生理状態には書き込まず、二重計上しない。
    出典：Romanovsky AA (2018) The thermoregulation system and how it works.
    Handb Clin Neurol 156:3-43（PMID 30454596。バランスポイント＝設定温度では
    なく調節される水準、しきい値のあいだの帯（interthreshold zone）、効果器
