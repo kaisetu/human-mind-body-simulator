@@ -13,12 +13,21 @@
    index.html への組み込みは、index.html に触れている open PR（#7・#9・#32）の解消後に行う。
    dt はゲーム内「分」（engine-sim.js の advance() は 0〜5 分刻み）。 */
 function syn2Regions(Y){const D={ctx:0.78,cb:0.16,hip:0.02,ot:0.04};if(!Y.regions||typeof Y.regions!=='object'||Array.isArray(Y.regions))Y.regions={...D};else{for(const k in D)Y.regions[k]=clamp(Number.isFinite(Y.regions[k])?Y.regions[k]:D[k],0,1);const s=Object.values(D).reduce((a,_,i)=>a+Y.regions[Object.keys(D)[i]],0);if(s>0)for(const k in D)Y.regions[k]/=s;else Y.regions={...D}}return Y.regions}
+function syn2Validate(Y){
+ if(!Y||typeof Y!=='object'||Array.isArray(Y))return null;
+ for(const [k,v] of Object.entries({total:1e14,debt:0,novelty:0,formed:0,pruned:0,logDay:0}))if(!Number.isFinite(Y[k]))Y[k]=v;
+ Y.total=clamp(Y.total,9.5e13,1.05e14);Y.debt=clamp(Y.debt,0,100);Y.novelty=clamp(Y.novelty,0,1);
+ Y.formed=clamp(Y.formed,0,1e14);Y.pruned=clamp(Y.pruned,0,1e14);
+ if(!Number.isFinite(Y.day))Y.day=dayNo();Y.day=Math.max(1,Math.floor(Y.day));
+ Y.logDay=Math.max(0,Math.floor(Y.logDay));
+ if(!['infant','child','adol','adult','elder'].includes(Y.stage))Y.stage='adult';
+ syn2Regions(Y);return Y;
+}
 extReg({name:'syn2',defaults(){return{total:1e14,regions:{ctx:0.78,cb:0.16,hip:0.02,ot:0.04},debt:0,novelty:0,formed:0,pruned:0,stage:'adult',logDay:0,day:1}},
 step(dt){
- const Y=S.syn2;if(!Y||typeof Y!=='object'||Array.isArray(Y)||!Number.isFinite(dt)||dt<=0)return;
+ if(!Number.isFinite(dt)||dt<=0)return;
+ const Y=syn2Validate(S.syn2);if(!Y)return;
  dt=Math.min(dt,5);
- for(const [k,v] of Object.entries({total:1e14,debt:0,novelty:0,formed:0,pruned:0,logDay:0}))if(!Number.isFinite(Y[k]))Y[k]=v;
- syn2Regions(Y);
  const focus=clamp(Number.isFinite(S.focus)?S.focus:50,0,100);
  const d=dayNo();
  if(d!==Y.day){Y.formed=0;Y.pruned=0;Y.day=d}
@@ -55,7 +64,7 @@ step(dt){
 },
 panel(t){
  if(t!=='brain')return '';
- const Y=S.syn2;if(!Y)return '';
+ const Y=syn2Validate(S.syn2);if(!Y)return '';
  const r=syn2Regions(Y);
  const fmt=function(v){return (Y.total*v/1e12).toFixed(1)};
  const cards='<div class="cards">'+xcard('大脳皮質のシナプス','約'+fmt(r.ctx)+'兆個','全体の '+Math.round(r.ctx*100)+'%（仮の配分）')+xcard('小脳のシナプス','約'+fmt(r.cb)+'兆個','全体の '+Math.round(r.cb*100)+'%（仮の配分）')+xcard('海馬のシナプス','約'+fmt(r.hip)+'兆個','全体の '+Math.round(r.hip*100)+'%（仮の配分）')+xcard('その他のシナプス','約'+fmt(r.ot)+'兆個','全体の '+Math.round(r.ot*100)+'%（仮の配分）')+xcard('睡眠恒常性の負荷',Math.round(Y.debt)+' / 100','深い睡眠で減る')+xcard('今日の形成','+'+(Y.formed/1e8).toFixed(1)+'億個','新規性のある学びで増える')+xcard('今日の刈り込み','-'+(Y.pruned/1e8).toFixed(1)+'億個','未使用の結合が整理される')+xcard('経験の新規性',Math.round(Y.novelty*100)+'%','直近の記憶の種類から')+'</div>';
