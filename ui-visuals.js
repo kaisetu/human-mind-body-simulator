@@ -69,12 +69,9 @@ function init(){
 }
 init();
 /* ==== 全身の肉体フィギュア（開始画面の左列先頭に表示） ====
-   使い方: この内容を ui-visuals.js の末尾にそのまま追加し、
-   ui.js の render() 内の `drawBrain();drawChart();` を
-   `drawBrain();drawChart();drawBody();` に変える。
-   index.html は変更しない（パネルはJSで #colA の先頭に差し込む）。
-   確認済み（2026-12-04 15:57 JST）: ui.js / ui-visuals.js は open PR #7〜#14 のどれも触っていない。
-   ui-visuals.js 現行 5,133B + 本追加 約2.6KB = 約7.8KB（上限10,240B内）。ui.js は1行追加のみ。 */
+   ui.js の render() は drawBody() を呼ぶ（main 58行目で確認）。
+   このファイルは #colA に Canvas を追加し、drawBody() を提供する。
+   index.html・ui.js は変更しない。 */
 (function(){
  var col=document.getElementById('colA');
  if(!col||document.getElementById('bodyFig'))return;
