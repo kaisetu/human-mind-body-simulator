@@ -4,10 +4,10 @@
    意識の4指標にも脳シミュの状態を少し戻す：覚醒度に平均発火率、報告可能性に最新の摂動テストの複雑さ（lz。Casali ほか 2013 の PCI の考え方）。未測定のときは従来の式のまま。
    報告可能性には注意の瞬き・マスキングの記録（ext-report.js の rpAccess）も少し戻す。未配線のときは従来の式のまま。 */
 const RG_SN=[['pfc','pfc'],['thal','thal'],['amy','lim'],['par','par'],['motor','mot']];
-let RG_V=null,RG_T=0,RG_K=''; /* 脳シミュの発火率（表示用。保存しない）、最後に動かした実時間、そのときの状態 */
+let RG_V=null,RG_T=0,RG_K=''; /* 脳シミュの発火率（表示用。保存しない）、最後に読み取った実時間、そのときの状態 */
 /* 睡眠不足の度合い 0〜1：起きている間は睡眠圧が眠くなる閾値 H を大きく超えたとき、または直近の睡眠が7時間より短いとき */
 function rgDeficit(){
- const hist=Array.isArray(S.sleepHist)?S.sleepHist:[],a=hist[0],dp=S.asleep?0:clamp((S.sleepPressure-slH(hour())-8)/25,0,1),dl=a&&Number.isFinite(a.m)&&Number.isFinite(a.tot)&&S.min-a.m<1200?clamp((7-a.tot/60)/3,0,1):0;
+ const hist=Array.isArray(S.sleepHist)?S.sleepHist:[],a=hist[0],now=Number.isFinite(S.min)?S.min:0,pressure=Number.isFinite(S.sleepPressure)?S.sleepPressure:0,dp=S.asleep?0:clamp((pressure-slH(hour())-8)/25,0,1),dl=a&&Number.isFinite(a.m)&&Number.isFinite(a.tot)&&now>=a.m&&now-a.m<1200?clamp((7-a.tot/60)/3,0,1):0;
  return Math.max(dp,dl);
 }
 /* 前頭前野の制御力 0〜1：集中・疲労・睡眠圧 */
