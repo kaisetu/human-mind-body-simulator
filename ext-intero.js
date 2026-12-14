@@ -1,3 +1,5 @@
+/* 有効な0を欠損値と区別する。 */
+function icInput(v,fallback){return Number.isFinite(v)?v:fallback}
 /* 内受容と感情（簡略化したモデル。作業：Claude。ROADMAP の3「意識・自己モデルは、身体と脳の状態から生じる結果として扱う」）
    脳は、心臓・呼吸・おなか・体温・痛み・疲れなど体の中の信号を受け取り、「いまの体はこのはず」という予測と比べ、そのずれ（予測誤差）から
    感情を組み立てる、という考え方（Seth 2013、Barrett & Simmons 2015）。右の前部島皮質の活動は、心拍を感じ取る正確さを予測する（Critchley ほか 2004）。
@@ -10,11 +12,11 @@ const IC_L={calm:'平静',ex:'運動後',anx:'不安・緊張',exc:'わくわく
 function icTr(){return 1-Math.exp(-((S.counts&&S.counts.meditate)||0)/40)}
 function icSig(){
  const P=S.ph||{},R=S.resp||{},z=S.asleep;
- return{h:clamp(((S.hr||62)-(z?52:62))/40,0,1),b:clamp(Math.abs((R.vent||1)-(z?0.88:1))/1.2,0,1),
+ return{h:clamp(((S.hr||62)-(z?52:62))/40,0,1),b:clamp(Math.abs((icInput(R.vent,1))-(z?0.88:1))/1.2,0,1),
   g:clamp(Math.max((S.hunger||0)-45,0)/55+Math.max((P.thirst||0)-40,0)/60,0,1),t:clamp(Math.abs((P.core||36.6)-36.6)/1.5+(P.shiver||0)/100,0,1),
   p:clamp((P.pain||0)/60,0,1),f:clamp(((S.fatigue||0)-45)/55,0,1)};
 }
-function icAcc(){return clamp(0.4+0.2*(S.focus||50)/100+0.25*icTr()+0.15*icSig().h-0.15*(S.sleepPressure||0)/100,0.1,0.95)}
+function icAcc(){return clamp(0.4+0.2*(icInput(S.focus,50))/100+0.25*icTr()+0.15*icSig().h-0.15*(S.sleepPressure||0)/100,0.1,0.95)}
 function icSens(){return clamp(0.3+0.4*(S.anxiety||0)/100+0.15*icTr(),0.1,0.95)}
 /* 体の高ぶり（心拍・呼吸）の解釈：運動のせいならそれと分かり、そうでなければ気分や記憶の調子で「楽しみ」にも「危ない」にも読まれる（仮説） */
 function icLabel(){
@@ -27,7 +29,7 @@ function icLabel(){
  return{k:'unk',t:'高ぶりの理由がはっきりしない'};
 }
 /* 気づき（自信が正確さの高低に合って動く度合い）：練習・注意で上がり、眠気で下がる。不安（感じやすさ）では変わらない（仮説。3つは別々に変わる） */
-function icMeta(){return clamp(0.3+0.45*icTr()+0.2*(S.focus||50)/100-0.2*(S.sleepPressure||0)/100,0.05,0.95)}
+function icMeta(){return clamp(0.3+0.45*icTr()+0.2*(icInput(S.focus,50))/100-0.2*(S.sleepPressure||0)/100,0.05,0.95)}
 /* 心拍を数える課題（25・35・45 秒）：正確さ＝1−|実際−数えた|÷両者の平均 の平均。自信は感じやすさ（不安）で偏る */
 function icRun(manual){
  const I=S.ic;if(!I||S.asleep)return false;

@@ -1,3 +1,5 @@
+/* 有効な0を欠損値と区別する。 */
+function nvInput(v,fallback){return Number.isFinite(v)?v:fallback}
 /* 脳の血流と酸素：神経血管カップリング（神経活動→血流増加→酸素・栄養の供給）。
    脳の活動（SNN の平均発火率）が上がると、その分だけ血流が増えて酸素と栄養が届く。
    供給が需要に追いつかないとき（脱水・低酸素・低血圧など）は「脳のぼんやり感」が上がる。
@@ -21,7 +23,7 @@ step(dt){
  }
  if(dem===undefined){
   const aw=!S.asleep,st=aw?null:sleepStage(S.min-S.sleepStart);
-  dem=aw?clamp(0.6+0.4*(S.arousal||50)/100+0.3*(S.focus||50)/100,0.3,2.0):(st==='d'?0.55:st==='r'?1.0:0.75);
+  dem=aw?clamp(0.6+0.4*(nvInput(S.arousal,50))/100+0.3*(nvInput(S.focus,50))/100,0.3,2.0):(st==='d'?0.55:st==='r'?1.0:0.75);
  }
  Y.dem=dem;Y.src=src;
  /* 供給力：血液量・酸素飽和度・収縮期血圧の重み付き（脱水や低酸素で下がる） */

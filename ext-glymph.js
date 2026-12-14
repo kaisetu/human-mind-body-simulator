@@ -1,3 +1,5 @@
+/* 有効な0を欠損値と区別する。 */
+function glInput(v,fallback){return Number.isFinite(v)?v:fallback}
 /* 脳の老廃物排出（グリンパティック系）：覚醒中は神経活動の副産物が脳の細胞間隙に
    たまり、睡眠中は脳脊髄液と間質液の交換が増えて排出が進む、という流れを目安として
    モデル化する。表示と記録だけを行い、集中・疲労・睡眠圧へは書き込まない
@@ -24,7 +26,7 @@ step(dt){
  }else{
   /* 覚醒中：排出の流れは弱く、神経活動に比例して副産物がたまる */
   Y.flow+=(10-Y.flow)*Math.min(1,0.02*dt);
-  const act=0.6+((S.arousal||50)/100)+((S.focus||50)/200);
+  const act=0.6+((glInput(S.arousal,50))/100)+((glInput(S.focus,50))/200);
   Y.waste=clamp(Y.waste+0.018*act*dt,0,100);
  }
  if(Y.waste>Y.peak)Y.peak=Y.waste;
