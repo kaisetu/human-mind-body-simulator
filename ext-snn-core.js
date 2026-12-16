@@ -76,4 +76,10 @@ function snnPCI(){
  return{regions:regs,dur:(last+1)*10,p:ones/n,lz:snnLZ(s)/(n/Math.log2(n))};
 }
 function snnStateName(){if(!S.asleep)return '覚醒';const st=sleepStage(S.min-S.sleepStart);return st==='d'?'深い睡眠':st==='r'?'レム睡眠':'浅い睡眠'}
-function snnTestPCI(){const q=snnPCI(),nm=snnStateName();S.sn.pci.unshift({m:S.min,s:nm,reg:q.regions,dur:q.dur,lz:+q.lz.toFixed(2)});if(S.sn.pci.length>30)S.sn.pci.length=30;return q}
+/* 記録の欠損・非有限値・未来時刻を除外する。旧セーブの有効な記録は残す。 */
+function snnPCIRecords(){
+ const a=S&&S.sn&&S.sn.pci;
+ return Array.isArray(a)&&Number.isFinite(S.min)?a.filter(p=>p&&typeof p==='object'&&['覚醒','深い睡眠','浅い睡眠','レム睡眠'].includes(p.s)&&Number.isFinite(p.m)&&p.m>=0&&p.m<=S.min&&Number.isFinite(p.lz)&&p.lz>=0):[];
+}
+function snnLatestPCI(){const st=snnStateName();return snnPCIRecords().find(p=>p.s===st)||null}
+function snnTestPCI(){const q=snnPCI(),nm=snnStateName();if(!S.sn||typeof S.sn!=='object'||Array.isArray(S.sn))S.sn={pci:[]};S.sn.pci=snnPCIRecords();S.sn.pci.unshift({m:S.min,s:nm,reg:q.regions,dur:q.dur,lz:+q.lz.toFixed(2)});if(S.sn.pci.length>30)S.sn.pci.length=30;return q}
