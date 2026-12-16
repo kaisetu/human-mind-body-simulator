@@ -1,0 +1,30 @@
+name: auto-pr
+# ai/muse-* ブランチが push されたら、対応する PR が無ければ自動で開く。
+# マージはしない。PR本文はブランチ名から生成し、詳細は下書きファイル参照。
+on:
+  push:
+    branches:
+      - "ai/muse-*"
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "既存ブランチ名（例: ai/muse-turkey2）"
+        required: true
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  open-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open PR if missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ inputs.branch || github.ref_name }}
+        run: |
+          existing=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq 'length')
+          if [ "$existing" != "0" ]; then echo "PR already open for $BRANCH"; exit 0; fi
+          title=$(echo "$BRANCH" | sed 's|^ai/muse-||; s|-| |g')
+          gh pr create --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base main \
+            --title "ai/muse: $title" \
+            --body "Muse が SSH push したブランチの自動PR。マージ判断は kaisetu／統合枠。"
