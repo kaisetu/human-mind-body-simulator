@@ -1,6 +1,6 @@
 name: auto-pr
 # ai/muse-* ブランチが push されたら、対応する PR が無ければ自動で開く。
-# マージはしない。PR本文はブランチ名から生成し、詳細は下書きファイル参照。
+# マージはしない。bot作成PRでは pull_request CI が起動しないため、CIも起動する。
 on:
   push:
     branches:
@@ -13,18 +13,26 @@ on:
 permissions:
   contents: read
   pull-requests: write
+  actions: write
 jobs:
   open-pr:
     runs-on: ubuntu-latest
     steps:
-      - name: Open PR if missing
+      - name: Open PR if missing and dispatch CI
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ inputs.branch || github.ref_name }}
         run: |
           existing=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq 'length')
-          if [ "$existing" != "0" ]; then echo "PR already open for $BRANCH"; exit 0; fi
-          title=$(echo "$BRANCH" | sed 's|^ai/muse-||; s|-| |g')
-          gh pr create --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base main \
-            --title "ai/muse: $title" \
-            --body "Muse が SSH push したブランチの自動PR。マージ判断は kaisetu／統合枠。"
+          if [ "$existing" = "0" ]; then
+            title=$(echo "$BRANCH" | sed 's|^ai/muse-||; s|-| |g')
+            gh pr create --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --base main \
+              --title "ai/muse: $title" \
+              --body "Muse が SSH push したブランチの自動PR。マージ判断は kaisetu／統合枠。"
+          else
+            echo "PR already open for $BRANCH"
+          fi
+          for wf in quality.yml playwright.yml check.yml; do
+            gh workflow run "$wf" --repo "$GITHUB_REPOSITORY" --ref "$BRANCH" 2>/dev/null \
+              && echo "dispatched $wf on $BRANCH" || echo "skip $wf (not in repo or failed)"
+          done
