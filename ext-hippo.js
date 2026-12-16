@@ -7,7 +7,7 @@
 function hpEnc(){return S.hp?S.hp.enc:1}
 extReg({name:'hp',defaults(){return{enc:1,weak:0,sw:0,rem:0,lt:0,boost:0,last:null,snap:null,pend:null}},
 onRemember(a,t,v){const Y=S.hp,M=S.mm;if(!Y||!M||!M.ep||!M.ep.length||Y.enc>=0.97)return;
- const e=M.ep.find(x=>x.id===M.nid);if(e&&e.t===t){e.s=Math.max(0.1,e.s*Y.enc);if(Y.enc<0.9)Y.weak++}},
+ const e=mmRecords(M).find(x=>x.id===M.nid);if(e&&e.t===t){e.s=Math.max(0.1,e.s*Y.enc);if(Y.enc<0.9)Y.weak++}},
 onSleep(){const Y=S.hp,M=S.mm;if(!Y||!M)return;
  const p={};for(const k in M.skill)p[k]=Math.max(0,M.skill[k]-(Y.snap&&typeof Y.snap[k]==='number'?Y.snap[k]:M.skill[k]));
  Y.pend=p;Y.sw=0;Y.rem=0;Y.lt=0;Y.boost=0},
@@ -21,7 +21,7 @@ onWake(){const Y=S.hp,M=S.mm;if(!Y||!M)return;
  }
  Y.snap=Object.assign({},M.skill);Y.pend=null},
 step(dt){
- const Y=S.hp,M=S.mm;if(!Y||!M||!(dt>0))return;
+ const Y=S.hp,M=S.mm;if(!Y||!M||!Number.isFinite(dt)||dt<=0||!Number.isFinite(S.min))return;dt=Math.min(dt,5);
  if(!Y.snap)Y.snap=Object.assign({},M.skill);
  if(!S.asleep){
   /* 符号化の効率：起きている時間が長い（睡眠圧が高い）ほど、また最近の睡眠の不足が積もるほど下がる（最低72%） */
@@ -31,10 +31,10 @@ step(dt){
  }
  const st=sleepStage(S.min-S.sleepStart);
  if(st==='d')Y.sw+=dt;else if(st==='r')Y.rem+=dt;else Y.lt+=dt;
- /* 徐波睡眠のリプレイ：ext-memory.js は強い上位5件を強める。ここでは2日以内の弱い出来事も、強さと感情の大きさに応じて少し強める */
- if(st==='d'){let n=0;for(const e of M.ep){if(S.min-e.m<2880&&e.s>0.1&&e.s<0.6){e.s=Math.min(1,e.s+0.0006*dt*(0.5+Math.abs(e.v)));n++}}if(n)Y.boost+=dt}
+ /* 徐波睡眠のリプレイ：ext-memory.js がこのstepで強めた上位5件は除き、2日以内の弱い出来事を補完する。 */
+ if(st==='d'){let n=0;for(const e of mmRecords(M)){if(e.m<=S.min&&S.min-e.m<2880&&e.s>0.1&&e.s<0.6&&!mmWasFixed(e)){e.s=Math.min(1,e.s+0.0006*dt*(0.5+Math.abs(e.v)));n++}}if(n)Y.boost+=dt}
  /* レム睡眠：2日以内の強い嫌な出来事の感情を、ごく少し弱める（仮説。感情の強さ v は -0.3 までしか弱めない） */
- if(st==='r')for(const e of M.ep)if(S.min-e.m<2880&&e.v<-0.3)e.v=Math.min(-0.3,e.v+0.0008*dt);
+ if(st==='r')for(const e of mmRecords(M))if(e.m<=S.min&&S.min-e.m<2880&&e.v<-0.3)e.v=Math.min(-0.3,e.v+0.0008*dt);
 },
 panel(t){
  if(t!=='memory')return '';
