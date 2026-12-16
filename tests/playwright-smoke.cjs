@@ -60,6 +60,22 @@ const { chromium } = require('playwright');
   legacy.on('console', msg => { if (msg.type() === 'error') errors.push('legacy console: ' + msg.text()); });
   await legacy.goto(base, { waitUntil: 'load' });
   if (!(await legacy.locator('#clock').innerText()).includes('Day 2')) throw new Error('Legacy save did not load expected day');
+  // Partial extension saves must also recover nested defaults, on startup and on explicit load.
+  const repaired = await legacy.evaluate(() => {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({min: 1500, mood: 0, custom: 123,
+      ph: {core: 36.7}, nm: {ne: 41, band: {d: 4}}, ic: {q: null, T: {}},
+      attention: {items: null}, ac: {h: [0, null, 2]}, traits: {diligent: 0}, hypo: {load: 17}}));
+    if (!load()) return false;
+    const ok = S.mood === 0 && S.custom === 123 && S.traits.diligent === 0 &&
+      S.ph.core === 36.7 && Number.isFinite(S.ph.inflam) && S.nm.ne === 41 &&
+      S.nm.band.d === 4 && Number.isFinite(S.nm.band.a) &&
+      Number.isFinite(S.ic.q.h) && Array.isArray(S.ic.T) && Array.isArray(S.attention.items) &&
+      S.ac.h.length === 8 && S.ac.h[1] === 0 && S.ac.h[2] === 2 &&
+      S.hypo.load === 17 && Number.isFinite(S.hypo.crh);
+    advance(5, false); render();
+    return ok && window.__hmbs.bad().length === 0;
+  });
+  if (!repaired) throw new Error('Partial save shapes or values were not restored');
   await legacy.close();
 
   if (outside.length) throw new Error('Unexpected external requests: ' + outside.join(', '));
