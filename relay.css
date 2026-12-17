@@ -1,0 +1,127 @@
+/* 脳と体のリレー。既存の身体図・脳マップ・記録はすべて同じ画面の下に残す。 */
+#journey{
+ grid-column:1/-1;order:-3;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);
+ border-radius:16px;border:1px solid #335566;overflow:hidden;background:#0f1b27;
+ font-variant-numeric:tabular-nums;font-size:13px;line-height:1.5;--mint:#8ff0d3;--ice:#b8cfdf;
+}
+#journey strong{color:#ffdb83}
+.jr-panel,.jr-play{padding:18px 22px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.jr-panel{background:radial-gradient(ellipse at 55% 0,#1950685c,transparent 77%),#0a1925;border-right:1px solid #284553}
+.jr-top,#jr-record,#jr-track,#jr-signal{display:flex;align-items:center;justify-content:space-between}
+#jr-title{margin:0;color:#f0f9ff;font-size:20px;letter-spacing:.05em}
+#jr-time{font-size:13px;border-radius:15px;border:1px solid #46647b;padding:3px 10px;color:#c7eeff}
+#jr-signal{gap:5px;padding:12px 0}
+#jr-signal svg{display:block;width:50%;max-height:106px}
+#jr-signal button{text-align:left;color:var(--ice);border:1px solid transparent;background:none;padding:3px;white-space:nowrap;font-size:12px}
+#jr-signal button:hover,#jr-signal button:focus-visible{border-color:var(--a)}
+#jr-signal b{display:block;font-size:24px;color:#83e1e0;line-height:1.25}
+#jr-signal button:last-child b{color:#ffb3a6}
+#jr-signal small{font-size:12px;color:inherit}
+#jr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;color:var(--ice)}
+#jr-stats b{color:white;font-size:17px}
+#jr-stats .jr-low b{color:#ffb296}
+.jr-meter{height:6px;border-radius:6px;background:#254456;position:relative;margin:4px 0 2px}
+.jr-meter i{background:var(--mint);display:block;height:100%;border-radius:6px}
+.jr-low .jr-meter i{background:#f4a480}
+.jr-meter em{display:block;width:1px;background:white;height:10px;position:absolute;top:-2px}
+#jr-goal{padding:0;margin:11px 0 0;color:var(--ice)}
+#jr-goal b{color:var(--mint)}
+#jr-track{gap:8px;color:var(--ice);font-weight:600}
+#jr-track span{display:flex;align-items:center;gap:6px}
+#jr-track span:not(:last-child){flex:1}
+#jr-track span:not(:last-child):after{content:"";height:1px;background:#345064;flex:1}
+#jr-track i{border-radius:50%;font:600 12px/21px system-ui;border:1px solid #456078;min-width:23px;text-align:center}
+#jr-track .here{color:var(--mint)}
+#jr-track .here i{color:#173b40;background:var(--mint);border-color:var(--mint)}
+#jr-track .done i{color:var(--mint);border-color:#529e95}
+#jr-hint{padding:10px 0;color:#e6f6ff}
+#jr-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#jr-actions button{min-height:44px;border-radius:10px;min-width:0;text-align:left;padding:7px 11px;color:#d9f0ff}
+#jr-actions .jr-main,#jr-actions .jr-full{background:linear-gradient(115deg,#164456,#123040);border-color:#407689}
+#jr-actions .jr-main b{font-size:16px;color:white}
+#jr-actions .jr-aid{background:#172c3a;border-color:#2f4b5c;text-align:center}
+#jr-actions .jr-full,#jr-actions button:last-child:nth-child(odd){text-align:center;grid-column:1/-1}
+#jr-actions small{display:block;color:var(--ice);font-size:12px;line-height:1.65}
+#jr-actions button:not(:disabled):hover,#jr-actions button:focus-visible{border-color:#8ce4f5}
+#jr-actions button:disabled{background:#142432;color:#aebfce;border-color:#2b3f50;cursor:default}
+#jr-actions button:disabled b{color:#aebfce}
+#jr-feedback{font-size:12px;line-height:1.6}
+#jr-feedback:not(:empty){margin-top:9px;padding:6px 8px;border-left:2px solid #6ee0da;background:#0b1824}
+#jr-feedback span{display:inline-block;white-space:nowrap}
+#jr-feedback .up{color:var(--mint)}
+#jr-feedback .down{color:#ffb396}
+#jr-record{color:#a5bdce;font-size:12px;padding-top:7px;gap:4px}
+#jr-record button{font-size:12px;padding:6px 8px;color:var(--ice);background:transparent;border-color:#374c5c;flex:none;min-height:40px}
+@media(max-width:780px){
+ #journey{grid-template-columns:1fr}
+ .jr-panel{padding:12px 14px;border-right:none;border-bottom:1px solid #284553}
+ .jr-play{padding:12px 14px}
+ #jr-signal{padding:4px 0}
+ #jr-signal svg{max-height:61px}
+ #jr-title{font-size:17px}
+ #jr-signal b{font-size:20px}
+ #jr-stats b{font-size:15px}
+ #jr-goal{font-size:12px;margin-top:7px}
+ #jr-hint{font-size:12px;padding:7px 0}
+ #jr-actions button{padding:6px 10px;font-size:12px}
+ #jr-actions .jr-main b{font-size:15px}
+}
+/* 狭い端末ではヘッダーの折り返しを整理し、シェア・難易度・保存ボタンは残す。 */
+@media(max-width:370px){
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 6px}
+ header h1{grid-column:1/3;line-height:1.3}
+ header #clock{min-width:0;font-size:15px}
+ header #emo{max-width:7.2em;text-align:center;padding:2px 5px}
+ header #btnShare{font-size:11px;padding-inline:6px}
+ header .ctl,header #busy,header #shareBox{grid-column:1/-1}
+ header .ctl{display:grid;gap:4px}
+ header .ctl:has(#autoBtn){grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,3fr)}
+ header .ctl:has(#df_easy){grid-template-columns:repeat(3,minmax(0,1fr)) repeat(3,minmax(0,1.65fr))}
+ header .ctl button{padding-inline:3px;min-height:32px}
+ .jr-play,.jr-panel{padding:8px 10px}
+ #jr-track{gap:4px;font-size:12px}
+ #jr-track span{gap:3px}
+ #jr-actions button{padding:6px 5px}
+ #jr-signal svg{width:45%;max-height:44px}
+ #jr-goal{margin-top:5px}
+ #jr-hint{padding:5px 0}
+}
+#jr-notice .hz-toast{
+ position:static;transform:none;max-width:none;margin-top:8px;padding:5px 8px;font-size:12px;border-radius:8px
+}
+#jr-notice .hz-toast:not(.on){display:none}
+#jr-feedback table{width:100%;border-collapse:collapse;text-align:right}
+#jr-feedback caption{text-align:left;color:var(--mint);padding-bottom:2px}
+#jr-feedback th:first-child{text-align:left}
+#jr-feedback td,#jr-feedback th{border-top:1px solid #23394a;padding:2px}
+#jr-feedback tbody th{font-weight:400}
+/* 小画面でも脳波と身体図の凡例を省かない。 */
+@media(max-width:600px){
+ #hero #eeg,#hero .hz-slot .panel>.li.sub{display:block;margin-top:8px}
+}
+#jr-guide{grid-column:1/-1;border-top:1px solid #284553;background:#0d1a26}
+#jr-paths p{margin:0;padding:0 14px 10px;color:var(--ice)}
+#jr-paths summary,#jr-jumps a{min-height:44px;color:var(--mint);display:block;padding:11px 14px;cursor:pointer}
+#jr-paths summary{display:list-item;font-size:14px}
+#jr-jumps{display:flex;flex-wrap:wrap;background:#0b1621}
+#jr-jumps a{color:#c2deef;text-decoration:underline;text-underline-offset:3px}
+#jr-list{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));padding:0 12px 12px}
+#jr-list button{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;min-height:44px;padding:8px}
+#jr-list small,#jr-journal small{font-size:12px;color:var(--ice)}
+#jr-list button[aria-pressed="true"],#jr-actions .jr-route{border:1px solid var(--mint);background:#123c40}
+#jr-list button:disabled{background:transparent;color:#94abba;cursor:default}
+#jr-pick:not(:empty){display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;color:var(--mint);margin-top:8px}
+#jr-journal:not(:empty){margin-top:8px;color:#aad8e6}
+.jr-pairs{display:flex;gap:4px 15px;flex-wrap:wrap}
+.jr-pairs b{color:#f4fcff;white-space:nowrap}
+#hero,#actions,#journey{scroll-margin-top:185px}
+@media(max-width:500px){#hero,#actions,#journey{scroll-margin-top:225px}}
+@media(max-width:780px){
+ #journey{font-size:14px}
+ #jr-hint,#jr-goal,#jr-actions button{font-size:13px}
+ #jr-signal button,#jr-record button{min-height:44px}
+}
+@media(max-width:370px){
+ #jr-hint,#jr-goal,#jr-actions button{font-size:12px}
+ #jr-actions .jr-route b{font-size:14px}
+}
