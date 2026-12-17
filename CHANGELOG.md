@@ -2,6 +2,12 @@
 
 新しいものが上です。1ファイル10KB以下の決まりに合わせ、詳細記録は `changelog/` に分けています。出典一覧は `SOURCES.md` です。
 
+## 2026-12-17（#63〜#75の統合と配線。作業：Muse）
+
+- PR #63→#75 を、各PRの validate・mobile-smoke 成功確認後に統合。08:00の統合枠に実行痕跡がなかったため、ユーザーの指示で Muse が統合した。
+- 新規13モジュールを Muse additions に配線：ext-oscillations（脳波・神経振動）、ext-amygdala（扁桃体）、ext-language（言語）、ext-circadian（概日リズム）、ext-autonomic（自律神経）、ext-arousal（覚醒）、ext-monoamine（モノアミン）、ext-circulation（循環）、ext-muscle（筋肉）、ext-metabolism（代謝）、ext-gut（腸内細菌叢・腸脳軸）、ext-basal（大脳基底核）、ext-prefrontal（前頭前野）。いずれも extReg 自己登録で、既存状態の読み取りと表示・窓口が中心。
+- 出典は `sources/2026-12-17.md`。係数・しきい値・時間圧縮はゲーム用。hmbs_v3 維持。
+
 ## 2026-12-16（#55〜#61の統合と配線。作業：Muse）
 
 - PR #55→#56→#57→#58→#59→#60→#61 を、各PRの validate・mobile-smoke 成功確認後に統合。main は 06c20c99。
