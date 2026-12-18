@@ -32,33 +32,34 @@
 <div id="tab_world" class="tab" style="display:none"></div>
 <div id="tab_social" class="tab" style="display:none"></div>
 <div id="tab_data" class="tab" style="display:none"><div id="dtCtl"></div><canvas id="dtChart" width="700" height="240"></canvas><div id="dtRep" style="margin-top:10px"></div></div>
-<script src="engine.js?v=3"></script><script src="engine-sim.js?v=1"></script><script src="engine-actions.js?v=3"></script><script src="engine-dialogue.js?v=1"></script><script src="ui.js?v=3"></script><script src="ui-visuals.js?v=2"></script>
-<script src="ext-core.js?v=4"></script><script src="ext-actions.js?v=4"></script><script src="ext-physio.js?v=4"></script><script src="ext-neuro.js?v=4"></script><script src="ext-world.js?v=4"></script><script src="ext-memory.js?v=4"></script><script src="ext-conscious.js?v=4"></script><script src="ext-social.js?v=4"></script><script src="ext-data.js?v=4"></script><script src="ext-ui.js?v=4"></script><script src="ext-snn-core.js?v=1"></script><script src="ext-snn.js?v=5"></script><script src="ext-snn100k.js?v=6"></script>
-<script src="ext-attention.js?v=4"></script>
+<!-- スクリプト読み込み: 名前列（~はext-）＋版数例外表e（0=版数なし、既定v=1）＋ローダー。新規モジュールは名前列へ追加する。 -->
+<script>(function(){var e={0:3,2:3,4:3,5:2,6:4,7:4,8:4,9:4,10:4,11:4,12:4,13:4,14:4,15:4,17:5,18:6,19:4,23:0,24:0,25:3,26:2,27:2,28:3,29:2,30:2,31:2,42:2,53:2,66:2,68:2};"engine engine-sim engine-actions engine-dialogue ui ui-visuals ~core ~actions ~physio ~neuro ~world ~memory ~conscious ~social ~data ~ui ~snn-core ~snn ~snn100k ~attention ~cerebellum ~brainstem ~vestibular ~relay ~relay-ui ~sleep ~econ ~adapt ~regions ~regions-ui ~learn ~about ~resp ~access ~about2 ~pvt ~sickness ~intero ~mask ~about3 ~about4 ~meta ~causal ~discover-data ~discover-data2 ~discover-data3 ~discover-data4 ~discover ~quest ~quest2 ~quest-ui ~hero ~about5 ~caffeine ~inertia ~energy ~hippo ~about6 ~about7 ~about8 ~glymph ~neurovasc ~kidney ~pain ~snn-feedback ~sensory ~conscious-lz ~endo ~synapse2 ~bone ~thermo ~report ~hypo ~bbb ~glia ~oscillations ~amygdala ~language ~circadian ~autonomic ~arousal ~monoamine ~circulation ~muscle ~metabolism ~gut ~basal ~prefrontal ~insula ~saccade ~neurogenesis ~plasticity ~spindle ~endothelium ~share ~check".split(' ').forEach(function(n,i){var v=e[i];document.write('<script src="'+(n[0]=='~'?'ext-'+n.slice(1):n)+'.js'+(v===0?'':'?v='+(v||1))+'">')+'<\/script>')})})()</script>
+
+
 <!-- ChatGPT additions: new ChatGPT-owned extension scripts go in this section. -->
-<script src="ext-cerebellum.js?v=1"></script><script src="ext-brainstem.js?v=1"></script><script src="ext-vestibular.js?v=1"></script>
-<script src="ext-relay.js"></script><script src="ext-relay-ui.js"></script>
+
+
 <!-- End ChatGPT additions. -->
 <!-- Perplexity additions: new Perplexity-owned extension scripts go in this section. -->
 <!-- End Perplexity additions. -->
 <!-- Claude additions: new Claude-owned extension scripts go in this section. -->
-<script src="ext-sleep.js?v=3"></script><script src="ext-econ.js?v=2"></script><script src="ext-adapt.js?v=2"></script><script src="ext-regions.js?v=3"></script><script src="ext-regions-ui.js?v=2"></script><script src="ext-learn.js?v=2"></script><script src="ext-about.js?v=2"></script>
-<script src="ext-resp.js?v=1"></script><script src="ext-access.js?v=1"></script><script src="ext-about2.js?v=1"></script>
-<script src="ext-pvt.js?v=1"></script><script src="ext-sickness.js?v=1"></script><script src="ext-intero.js?v=1"></script><script src="ext-mask.js?v=1"></script><script src="ext-about3.js?v=1"></script><script src="ext-about4.js?v=1"></script>
-<script src="ext-meta.js?v=1"></script><script src="ext-causal.js?v=2"></script><script src="ext-discover-data.js?v=1"></script><script src="ext-discover-data2.js?v=1"></script><script src="ext-discover-data3.js?v=1"></script><script src="ext-discover-data4.js?v=1"></script><script src="ext-discover.js?v=1"></script><script src="ext-quest.js?v=1"></script><script src="ext-quest2.js?v=1"></script><script src="ext-quest-ui.js?v=1"></script><script src="ext-hero.js?v=1"></script><script src="ext-about5.js?v=1"></script>
-<script src="ext-caffeine.js?v=2"></script><script src="ext-inertia.js?v=1"></script><script src="ext-energy.js?v=1"></script><script src="ext-hippo.js?v=1"></script><script src="ext-about6.js?v=1"></script><script src="ext-about7.js?v=1"></script><script src="ext-about8.js?v=1"></script>
+
+
+
+
+
 <!-- End Claude additions. -->
 <!-- Muse additions: new muse-owned extension scripts go in this section (AGENTS.md の8・MUSE.md). -->
-<script src="ext-glymph.js?v=1"></script>
-<script src="ext-neurovasc.js?v=1"></script><script src="ext-kidney.js?v=1"></script><script src="ext-pain.js?v=1"></script><script src="ext-snn-feedback.js?v=1"></script><script src="ext-sensory.js?v=1"></script><script src="ext-conscious-lz.js?v=2"></script><script src="ext-endo.js?v=1"></script><script src="ext-synapse2.js?v=2"></script>
-<script src="ext-bone.js?v=1"></script>
-<script src="ext-thermo.js?v=1"></script>
-<script src="ext-report.js?v=1"></script>
-<script src="ext-hypo.js?v=1"></script>
-<script src="ext-bbb.js?v=1"></script>
-<script src="ext-glia.js?v=1"></script>
-<script src="ext-oscillations.js?v=1"></script><script src="ext-amygdala.js?v=1"></script><script src="ext-language.js?v=1"></script><script src="ext-circadian.js?v=1"></script><script src="ext-autonomic.js?v=1"></script><script src="ext-arousal.js?v=1"></script><script src="ext-monoamine.js?v=1"></script><script src="ext-circulation.js?v=1"></script><script src="ext-muscle.js?v=1"></script><script src="ext-metabolism.js?v=1"></script><script src="ext-gut.js?v=1"></script><script src="ext-basal.js?v=1"></script><script src="ext-prefrontal.js?v=1"></script>
+
+
+
+
+
+
+
+
+
 <!-- End Muse additions. -->
 <!-- シェアと自動チェック用のフック（消さないこと：AGENTS.md の4） -->
-<script src="ext-share.js?v=1"></script><script src="ext-check.js?v=1"></script>
+
 <script>extInstall()</script></body></html>
